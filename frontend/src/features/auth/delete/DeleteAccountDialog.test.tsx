@@ -1,9 +1,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { act, cleanup, render, screen, within } from '@testing-library/react'
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import unauthorizedExample from '../../../../../contracts/examples/common/problem.unauthorized.401.json'
 import lockedExample from '../../../../../contracts/examples/audio/problem.forbidden.403.json'
 import guestCannotDeleteExample from '../../../../../contracts/examples/identity/problem.guest-cannot-delete-account.403.json'
 import { server } from '@/mocks/server'
@@ -31,6 +32,25 @@ const session: AuthSession = {
     profileCompleted: true,
     createdAt: '2026-10-20T09:15:00Z',
   },
+}
+
+/** Account B: what the refresh cookie may hold after a switch of account in another tab. */
+const otherSession: AuthSession = {
+  accessToken: 'mock-other-token',
+  tokenType: 'Bearer',
+  expiresAt: '2026-10-23T13:40:00Z',
+  user: {
+    ...session.user,
+    id: 'd51c7d90-2e84-4a3c-9c71-8f21e5b73077',
+    nickname: 'LanAnh',
+    email: 'lan.anh@example.com',
+  },
+}
+
+const unauthorized = () => HttpResponse.json(unauthorizedExample, { status: 401, headers: PROBLEM })
+
+function lastToast() {
+  return useToastStore.getState().toasts.at(-1)
 }
 
 function Shell() {
@@ -205,8 +225,16 @@ describe('DeleteAccountDialog', () => {
       () => HttpResponse.json(guestCannotDeleteExample, { status: 403, headers: PROBLEM }),
       'Tài khoản khách không tự xóa được',
     ],
-    ['server error', () => new HttpResponse(null, { status: 500 }), 'Chưa xóa được tài khoản.'],
-    ['network failure', () => HttpResponse.error(), 'Chưa xóa được tài khoản.'],
+    [
+      'server error',
+      () => new HttpResponse(null, { status: 500 }),
+      'Máy chủ gặp lỗi nên tài khoản chưa bị xóa.',
+    ],
+    [
+      'network failure',
+      () => HttpResponse.error(),
+      'Không kết nối được tới máy chủ. Kiểm tra kết nối rồi thử lại.',
+    ],
   ])('explains a %s', async (_name, reply, message) => {
     server.use(http.delete('*/api/v1/me', reply))
     renderApp()
@@ -244,8 +272,148 @@ describe('DeleteAccountDialog', () => {
     expect(await screen.findByTestId('account-menu-login-btn')).toBeInTheDocument()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(useToastStore.getState().toasts.at(-1)).toMatchObject({
-      title: 'Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại rồi thử lại.',
+      title: 'Phiên đăng nhập đã hết hạn nên tài khoản chưa bị xóa. Hãy đăng nhập lại rồi thử lại.',
       tone: 'negative',
     })
+  })
+
+  it('keeps the session and gives a neutral reason when the refresh is unavailable', async () => {
+    server.use(
+      http.delete('*/api/v1/me', unauthorized),
+      http.post('*/api/v1/auth/refresh', () => new HttpResponse(null, { status: 503 })),
+    )
+    renderApp()
+    const dialog = await openDialog()
+    await userEvent.type(within(dialog).getByRole('textbox'), 'MinhNhac{Enter}')
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      'Chưa xác minh được phiên đăng nhập nên tài khoản chưa bị xóa.',
+    )
+    expect(useAuthStore.getState().accessToken).toBe('mock-registered-token')
+    expect(within(dialog).getByRole('button', { name: 'Thử xóa lại' })).toBeEnabled()
+  })
+
+  it('never sends DELETE for another account after a refresh switched it [B1]', async () => {
+    const sentWith: (string | null)[] = []
+    server.use(
+      http.delete('*/api/v1/me', ({ request }) => {
+        sentWith.push(request.headers.get('Authorization'))
+        return request.headers.get('Authorization') === 'Bearer mock-other-token'
+          ? new HttpResponse(null, { status: 204 })
+          : unauthorized()
+      }),
+      // The refresh cookie now belongs to account B (signed in from another tab).
+      http.post('*/api/v1/auth/refresh', () => HttpResponse.json(otherSession)),
+    )
+    renderApp()
+    const dialog = await openDialog()
+    await userEvent.type(within(dialog).getByRole('textbox'), 'MinhNhac{Enter}')
+
+    await waitFor(() => {
+      expect(lastToast()).toMatchObject({
+        title:
+          'Tài khoản đang đăng nhập đã thay đổi nên chưa xóa gì cả. Hãy mở lại mục Xóa tài khoản và xác nhận đúng tài khoản.',
+        tone: 'negative',
+      })
+    })
+    expect(sentWith).toEqual(['Bearer mock-registered-token'])
+    expect(useAuthStore.getState().user?.nickname).toBe('LanAnh')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByText('profile page')).toBeInTheDocument()
+    expect(useToastStore.getState().toasts.some((x) => x.tone === 'positive')).toBe(false)
+  })
+
+  it('retries once with the refreshed token when it is still the confirmed account', async () => {
+    const sentWith: (string | null)[] = []
+    server.use(
+      http.delete('*/api/v1/me', ({ request }) => {
+        sentWith.push(request.headers.get('Authorization'))
+        return request.headers.get('Authorization') === 'Bearer mock-refreshed-token'
+          ? new HttpResponse(null, { status: 204 })
+          : unauthorized()
+      }),
+      http.post('*/api/v1/auth/refresh', () =>
+        HttpResponse.json({ ...session, accessToken: 'mock-refreshed-token' }),
+      ),
+    )
+    renderApp()
+    const dialog = await openDialog()
+    await userEvent.type(within(dialog).getByRole('textbox'), 'MinhNhac{Enter}')
+
+    expect(await screen.findByText('home page')).toBeInTheDocument()
+    expect(sentWith).toEqual(['Bearer mock-registered-token', 'Bearer mock-refreshed-token'])
+    expect(lastToast()).toMatchObject({ title: 'Đã xóa tài khoản của bạn.', tone: 'positive' })
+  })
+
+  it('still goes home, toasts and clears the cache if the session ends while DELETE is pending [M1]', async () => {
+    let release = () => {}
+    const gate = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    let received = false
+    server.use(
+      http.delete('*/api/v1/me', async () => {
+        received = true
+        await gate
+        return new HttpResponse(null, { status: 204 })
+      }),
+    )
+    const queryClient = renderApp()
+    const dialog = await openDialog()
+    await userEvent.type(within(dialog).getByRole('textbox'), 'MinhNhac{Enter}')
+    await waitFor(() => {
+      expect(received).toBe(true)
+    })
+
+    // Another request's refresh failed meanwhile (or a logout finished): the dialog unmounts.
+    act(() => {
+      useAuthStore.getState().clear()
+    })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+    release()
+    expect(await screen.findByText('home page')).toBeInTheDocument()
+    expect(lastToast()).toMatchObject({ title: 'Đã xóa tài khoản của bạn.', tone: 'positive' })
+    expect(queryClient.getQueryData(['profile'])).toBeUndefined()
+    expect(useAuthStore.getState().accessToken).toBeNull()
+  })
+
+  it('moves focus back only after the modal dialog is gone [M2]', async () => {
+    renderApp()
+    const trigger = screen.getByTestId('account-menu-trigger')
+
+    for (const close of ['escape', 'cancel'] as const) {
+      const dialog = await openDialog()
+      // A browser ignores focus() outside an open modal <dialog> (the page is inert), so record
+      // whether the dialog was still in the document whenever the trigger is focused.
+      const dialogPresent: boolean[] = []
+      const record = () => {
+        dialogPresent.push(document.querySelector('dialog') !== null)
+      }
+      trigger.addEventListener('focus', record)
+      if (close === 'escape') {
+        act(() => {
+          dialog.dispatchEvent(new Event('cancel', { cancelable: true }))
+        })
+      } else {
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Hủy' }))
+      }
+      await waitFor(() => {
+        expect(trigger).toHaveFocus()
+      })
+      expect(dialogPresent).toEqual([false])
+      trigger.removeEventListener('focus', record)
+    }
+  })
+
+  it('tells admins that the admin audit log keeps their internal id', async () => {
+    act(() => {
+      useAuthStore.getState().setSession({ ...session, user: { ...session.user, role: 'ADMIN' } })
+    })
+    renderApp()
+    const dialog = await openDialog()
+    const kept = within(dialog).getByRole('region', { name: 'Được giữ lại nhưng ẩn danh' })
+    expect(within(kept).getAllByRole('listitem')).toHaveLength(4)
+    expect(kept).toHaveTextContent('Nhật ký thao tác quản trị vẫn giữ mã định danh nội bộ')
   })
 })

@@ -7,14 +7,18 @@ import { Button } from '@/shared/ui/Button'
 import { Dialog } from '@/shared/ui/Dialog'
 import { Input } from '@/shared/ui/Input'
 import { toast } from '@/shared/ui/toast-store'
-import { DeleteAccountError, useDeleteAccount } from './api/useDeleteAccount'
+import { useDeleteAccount } from './api/useDeleteAccount'
 
 const DELETED_ITEMS = ['account', 'logins', 'progress', 'chat'] as const
 const ANONYMIZED_ITEMS = ['matches', 'daily', 'reports'] as const
 
 interface DeleteAccountDialogProps {
-  /** The signed-in user's nickname; typing it exactly unlocks the delete button. */
+  /** The account being deleted; every request is checked against it (see useDeleteAccount). */
+  userId: string
+  /** That account's nickname; typing it exactly unlocks the delete button. */
   nickname: string
+  /** Admins also keep their internal id in the append-only admin audit log (V8). */
+  isAdmin?: boolean
   /** Called when the user cancels. Not called while the request is in flight. */
   onClose: () => void
 }
@@ -23,40 +27,50 @@ interface DeleteAccountDialogProps {
  * Confirmation for self-service account deletion (FE-AUTH-03, BE-ID-03). Lists what the server
  * deletes and what it keeps anonymously, then calls `deleteMyAccount`. Mount it only while open.
  */
-export function DeleteAccountDialog({ nickname, onClose }: DeleteAccountDialogProps) {
+export function DeleteAccountDialog({
+  userId,
+  nickname,
+  isAdmin = false,
+  onClose,
+}: DeleteAccountDialogProps) {
   const { t } = useTranslation('auth')
   const id = useId()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [typed, setTyped] = useState('')
   const input = useRef<HTMLInputElement>(null)
+  const mounted = useRef(false)
+  // These callbacks live on the mutation, so they run even if the session was cleared meanwhile
+  // (another request's failed refresh) and this dialog is gone.
   const deletion = useDeleteAccount({
+    onSuccess: () => {
+      // Leave first: clearing the session unmounts the account menu that owns this dialog.
+      void navigate('/', { replace: true })
+      toast({ title: t('deleteAccount.success'), tone: 'positive' })
+      queryClient.clear()
+      useAuthStore.getState().clear()
+    },
     onError: (error) => {
-      // An expired session closes this dialog together with the menu, so say why in a toast.
-      if (error.reason === 'unauthorized')
-        toast({ title: t('deleteAccount.error.unauthorized'), tone: 'negative' })
+      // The inline alert below is lost when the dialog is gone: say it in a toast instead.
+      if (error.reason === 'expired' || !mounted.current)
+        toast({ title: t(`deleteAccount.error.${error.reason}`), tone: 'negative' })
     },
   })
   const matches = typed.trim() === nickname
   const busy = deletion.isPending
-  const reason = deletion.error instanceof DeleteAccountError ? deletion.error.reason : 'unknown'
 
   useEffect(() => {
+    mounted.current = true
     // Runs after <Dialog> called showModal(), which would otherwise focus its close button first.
     input.current?.focus()
+    return () => {
+      mounted.current = false
+    }
   }, [])
 
   function submit() {
     if (!matches || busy) return
-    deletion.mutate(undefined, {
-      onSuccess: () => {
-        // Leave first: clearing the session unmounts the account menu that owns this dialog.
-        void navigate('/', { replace: true })
-        toast({ title: t('deleteAccount.success'), tone: 'positive' })
-        queryClient.clear()
-        useAuthStore.getState().clear()
-      },
-    })
+    deletion.mutate(userId)
   }
 
   return (
@@ -95,6 +109,7 @@ export function DeleteAccountDialog({ nickname, onClose }: DeleteAccountDialogPr
             {ANONYMIZED_ITEMS.map((item) => (
               <li key={item}>{t(`deleteAccount.anonymized.${item}`)}</li>
             ))}
+            {isAdmin ? <li>{t('deleteAccount.anonymized.adminAudit')}</li> : null}
           </ul>
         </section>
         <div className="space-y-2">
@@ -119,9 +134,9 @@ export function DeleteAccountDialog({ nickname, onClose }: DeleteAccountDialogPr
             {t('deleteAccount.confirm.hint')}
           </p>
         </div>
-        {deletion.isError ? (
+        {deletion.error ? (
           <p role="alert" className="text-sm text-negative" data-testid="delete-account-error">
-            {t(`deleteAccount.error.${reason}`)}
+            {t(`deleteAccount.error.${deletion.error.reason}`)}
           </p>
         ) : null}
         <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">

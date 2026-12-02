@@ -62,7 +62,11 @@ function RegisteredMenu() {
   const { t } = useTranslation('auth')
   const [open, setOpen] = useState(false)
   const [loggingOut, setLoggingOut] = useState(false)
-  const [deleting, setDeleting] = useState(false)
+  // The account the delete dialog was opened for; a different signed-in account closes it.
+  const [deletingFor, setDeletingFor] = useState<string | null>(null)
+  const restoreFocus = useRef(false)
+  if (deletingFor !== null && deletingFor !== user?.id) setDeletingFor(null)
+  const deleting = deletingFor !== null
   const menuRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
 
@@ -91,10 +95,18 @@ function RegisteredMenu() {
     }
   }, [open])
 
-  function closeDeleteDialog() {
-    setDeleting(false)
-    // The menu item that opened the dialog is gone; hand focus back to the menu trigger.
+  useEffect(() => {
+    // After the commit that removed the modal <dialog>: while it is open the rest of the page is
+    // inert, so focusing the trigger from the close handler itself would be ignored.
+    if (deleting || !restoreFocus.current) return
+    restoreFocus.current = false
     triggerRef.current?.focus()
+  }, [deleting])
+
+  function closeDeleteDialog() {
+    // The menu item that opened the dialog is gone; hand focus back to the menu trigger.
+    restoreFocus.current = true
+    setDeletingFor(null)
   }
 
   async function handleLogout() {
@@ -182,7 +194,7 @@ function RegisteredMenu() {
               className="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-negative hover:bg-raised focus:bg-raised focus:outline-none"
               onClick={() => {
                 setOpen(false)
-                setDeleting(true)
+                setDeletingFor(user.id)
               }}
               data-testid="account-menu-delete"
             >
@@ -194,7 +206,12 @@ function RegisteredMenu() {
       )}
 
       {deleting && user && (
-        <DeleteAccountDialog nickname={user.nickname} onClose={closeDeleteDialog} />
+        <DeleteAccountDialog
+          userId={user.id}
+          nickname={user.nickname}
+          isAdmin={user.role === 'ADMIN'}
+          onClose={closeDeleteDialog}
+        />
       )}
     </div>
   )

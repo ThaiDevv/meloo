@@ -177,6 +177,25 @@ describe('AccountMenu', () => {
     expect(trigger).toHaveFocus()
   })
 
+  it('offers "Delete account" to signed-in users only, never to guests (BR-20)', async () => {
+    act(() => {
+      useAuthStore.getState().setSession(registeredSession)
+    })
+    renderMenu()
+    await userEvent.click(screen.getByTestId('account-menu-trigger'))
+    expect(screen.getByRole('menuitem', { name: 'Xóa tài khoản' })).toBeInTheDocument()
+    cleanup()
+
+    act(() => {
+      useAuthStore.getState().setSession(guestSession)
+    })
+    renderMenu()
+    expect(screen.queryByTestId('account-menu-trigger')).not.toBeInTheDocument()
+    await userEvent.click(screen.getByTestId('account-menu-login-btn'))
+    expect(screen.queryByText('Xóa tài khoản')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('account-menu-delete')).not.toBeInTheDocument()
+  })
+
   it('closes dropdown menu when clicking outside', async () => {
     act(() => {
       useAuthStore.getState().setSession(registeredSession)

@@ -17,8 +17,6 @@ interface DeleteAccountDialogProps {
   userId: string
   /** That account's nickname; typing it exactly unlocks the delete button. */
   nickname: string
-  /** Admins also keep their internal id in the append-only admin audit log (V8). */
-  isAdmin?: boolean
   /** Called when the user cancels. Not called while the request is in flight. */
   onClose: () => void
 }
@@ -27,12 +25,7 @@ interface DeleteAccountDialogProps {
  * Confirmation for self-service account deletion (FE-AUTH-03, BE-ID-03). Lists what the server
  * deletes and what it keeps anonymously, then calls `deleteMyAccount`. Mount it only while open.
  */
-export function DeleteAccountDialog({
-  userId,
-  nickname,
-  isAdmin = false,
-  onClose,
-}: DeleteAccountDialogProps) {
+export function DeleteAccountDialog({ userId, nickname, onClose }: DeleteAccountDialogProps) {
   const { t } = useTranslation('auth')
   const id = useId()
   const navigate = useNavigate()
@@ -109,9 +102,12 @@ export function DeleteAccountDialog({
             {ANONYMIZED_ITEMS.map((item) => (
               <li key={item}>{t(`deleteAccount.anonymized.${item}`)}</li>
             ))}
-            {isAdmin ? <li>{t('deleteAccount.anonymized.adminAudit')}</li> : null}
           </ul>
         </section>
+        {/* The append-only admin audit log (V8) keeps before/after account snapshots. */}
+        <p className="text-sm text-muted-foreground" data-testid="delete-account-audit-note">
+          {t('deleteAccount.auditNote')}
+        </p>
         <div className="space-y-2">
           <label htmlFor={`${id}-confirm`} className="block text-sm font-semibold">
             {t('deleteAccount.confirm.label', { nickname })}

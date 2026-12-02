@@ -209,7 +209,6 @@ function RegisteredMenu() {
         <DeleteAccountDialog
           userId={user.id}
           nickname={user.nickname}
-          isAdmin={user.role === 'ADMIN'}
           onClose={closeDeleteDialog}
         />
       )}

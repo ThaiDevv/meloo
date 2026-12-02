@@ -406,14 +406,13 @@ describe('DeleteAccountDialog', () => {
     }
   })
 
-  it('tells admins that the admin audit log keeps their internal id', async () => {
-    act(() => {
-      useAuthStore.getState().setSession({ ...session, user: { ...session.user, role: 'ADMIN' } })
-    })
+  it('warns every user about the append-only admin audit log', async () => {
     renderApp()
     const dialog = await openDialog()
     const kept = within(dialog).getByRole('region', { name: 'Được giữ lại nhưng ẩn danh' })
-    expect(within(kept).getAllByRole('listitem')).toHaveLength(4)
-    expect(kept).toHaveTextContent('Nhật ký thao tác quản trị vẫn giữ mã định danh nội bộ')
+    expect(within(kept).getAllByRole('listitem')).toHaveLength(3)
+    expect(within(dialog).getByTestId('delete-account-audit-note')).toHaveTextContent(
+      'nhật ký vẫn giữ mã định danh nội bộ và thông tin tài khoản lúc đó (có thể gồm biệt danh và email)',
+    )
   })
 })

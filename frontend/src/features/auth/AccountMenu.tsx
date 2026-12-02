@@ -1,4 +1,4 @@
-import { LogOut, User } from 'lucide-react'
+import { LogOut, Trash2, User } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router-dom'
@@ -8,6 +8,7 @@ import { useSessionStore } from '@/shared/session/store'
 import { toast } from '@/shared/ui/toast-store'
 import { Button } from '@/shared/ui/Button'
 import { Avatar } from '@/shared/ui/Avatar'
+import { DeleteAccountDialog } from './delete/DeleteAccountDialog'
 import { ProfileSetup } from './ProfileSetup'
 import { SocialLoginButtons } from './social/SocialLoginButtons'
 import { useSessionRestore } from './useSessionRestore'
@@ -19,7 +20,8 @@ import { useSessionRestore } from './useSessionRestore'
  *   - While checking session restore: shows skeleton placeholder.
  *   - Once done or failed: shows "Sign in" button that opens an inline panel.
  * - Guest (role === 'GUEST'): shows "Sign in" button to encourage upgrade.
- * - Registered / Admin (role === 'USER' | 'ADMIN'): dropdown with Profile and Sign out.
+ * - Registered / Admin (role === 'USER' | 'ADMIN'): dropdown with Profile, Sign out and Delete account.
+ *   Guests never see Delete account: their data is erased after 30 days of inactivity (BR-20).
  */
 export function AccountMenu() {
   const user = useAuthStore((s) => s.user)
@@ -54,12 +56,13 @@ function AccountMenuContent() {
   return <LoginPanel returnTo={location.pathname} />
 }
 
-/** Dropdown menu for signed-in users: Profile link + Sign out. */
+/** Dropdown menu for signed-in users: Profile link, Sign out and Delete account. */
 function RegisteredMenu() {
   const user = useAuthStore((s) => s.user)
   const { t } = useTranslation('auth')
   const [open, setOpen] = useState(false)
   const [loggingOut, setLoggingOut] = useState(false)
+  const [deleting, setDeleting] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
 
@@ -87,6 +90,12 @@ function RegisteredMenu() {
       document.removeEventListener('mousedown', handleClickOutside)
     }
   }, [open])
+
+  function closeDeleteDialog() {
+    setDeleting(false)
+    // The menu item that opened the dialog is gone; hand focus back to the menu trigger.
+    triggerRef.current?.focus()
+  }
 
   async function handleLogout() {
     if (loggingOut) return
@@ -165,7 +174,27 @@ function RegisteredMenu() {
             <LogOut className="size-4" aria-hidden="true" />
             {loggingOut ? t('accountMenu.loggingOut') : t('accountMenu.logout')}
           </button>
+
+          {user?.kind === 'REGISTERED' && (
+            <button
+              type="button"
+              role="menuitem"
+              className="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-negative hover:bg-raised focus:bg-raised focus:outline-none"
+              onClick={() => {
+                setOpen(false)
+                setDeleting(true)
+              }}
+              data-testid="account-menu-delete"
+            >
+              <Trash2 className="size-4" aria-hidden="true" />
+              {t('accountMenu.deleteAccount')}
+            </button>
+          )}
         </div>
+      )}
+
+      {deleting && user && (
+        <DeleteAccountDialog nickname={user.nickname} onClose={closeDeleteDialog} />
       )}
     </div>
   )

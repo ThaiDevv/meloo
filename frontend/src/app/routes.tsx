@@ -1,4 +1,4 @@
-import type { RouteObject } from 'react-router-dom'
+import { ScrollRestoration, type RouteObject } from 'react-router-dom'
 import { routes as admin } from '@/features/admin/routes'
 import { routes as auth } from '@/features/auth/routes'
 import { routes as daily } from '@/features/daily/routes'
@@ -15,7 +15,13 @@ import { NotFoundPage } from './NotFoundPage'
 /** Feature routes are declared in each feature's routes.tsx; only import them here. */
 export const appRoutes: RouteObject[] = [
   {
-    element: <AppLayout />,
+    // ScrollRestoration starts each new page at the top and restores the position on back/forward.
+    element: (
+      <>
+        <ScrollRestoration />
+        <AppLayout />
+      </>
+    ),
     children: [
       ...home,
       ...auth,

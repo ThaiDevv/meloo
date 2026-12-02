@@ -29,7 +29,7 @@ describe('HomePage', () => {
     expect(screen.getAllByRole('link', { name: 'Chơi đơn' })[0]).toHaveAttribute('href', '/solo')
   })
 
-  it('lists the four entries, all of them links now that every mode has shipped', () => {
+  it('lists every entry as a link, including open rooms and the leaderboard', () => {
     renderPage()
 
     const modes = screen.getByRole('region', { name: 'Chọn cách chơi' })
@@ -45,6 +45,14 @@ describe('HomePage', () => {
     expect(within(modes).getByRole('link', { name: /Ghép trận nhanh/ })).toHaveAttribute(
       'href',
       '/quick-match',
+    )
+    expect(within(modes).getByRole('link', { name: /Phòng có sẵn/ })).toHaveAttribute(
+      'href',
+      '/rooms',
+    )
+    expect(within(modes).getByRole('link', { name: /Bảng xếp hạng/ })).toHaveAttribute(
+      'href',
+      '/leaderboard',
     )
     expect(within(modes).queryByText('Sắp có')).not.toBeInTheDocument()
   })
@@ -85,13 +93,15 @@ describe('HomePage', () => {
     for (const counter of container.querySelectorAll('.mh-roll')) {
       expect(counter.closest('[aria-hidden="true"]')).not.toBeNull()
     }
-    // Only the real links are focusable: the hero action, the solo tile, and the daily, room and quick match entries.
+    // Only the real links are focusable: the hero action, the solo tile, and the daily, room, quick match, open rooms and leaderboard entries.
     expect(screen.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
       '/solo',
       '/solo',
       '/daily',
       '/rooms/new',
       '/quick-match',
+      '/rooms',
+      '/leaderboard',
     ])
   })
 

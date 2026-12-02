@@ -30,6 +30,14 @@
     "quick": {
       "title": "Ghép trận nhanh",
       "description": "Hệ thống ghép bạn với người chơi khác, tính xếp hạng."
+    },
+    "rooms": {
+      "title": "Phòng có sẵn",
+      "description": "Xem các phòng công khai đang chờ người và vào chơi ngay."
+    },
+    "leaderboard": {
+      "title": "Bảng xếp hạng",
+      "description": "Xem ai đang dẫn đầu và hạng của bạn."
     }
   },
   "how": {

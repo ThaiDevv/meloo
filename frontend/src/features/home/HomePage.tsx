@@ -1,7 +1,8 @@
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, LayoutDashboard } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Equalizer, SoundBackdrop, VinylDisc } from '@/shared/music-picker'
+import { useSessionStore } from '@/shared/session/store'
 import { Badge } from '@/shared/ui/Badge'
 import { Button } from '@/shared/ui/Button'
 import { ListeningLadder } from './ListeningLadder'
@@ -23,6 +24,7 @@ function ModeText({ id }: { id: HomeMode['id'] }) {
 
 export function HomePage() {
   const { t } = useTranslation('home')
+  const isAdmin = useSessionStore((s) => s.role === 'ADMIN')
   const [solo, ...others] = HOME_MODES
 
   return (
@@ -44,12 +46,20 @@ export function HomePage() {
               {t('hero.body')}
             </p>
             <div
-              className="motion-rise flex items-center gap-5"
+              className="motion-rise flex flex-wrap items-center gap-3 sm:gap-5"
               style={{ animationDelay: '140ms' }}
             >
               <Button asChild>
                 <Link to="/solo">{t('hero.cta')}</Link>
               </Button>
+              {isAdmin ? (
+                <Button asChild variant="outline">
+                  <Link to="/admin">
+                    <LayoutDashboard aria-hidden className="size-4" />
+                    {t('hero.adminDashboard')}
+                  </Link>
+                </Button>
+              ) : null}
               <Equalizer className="text-3xl text-primary" />
             </div>
           </div>

@@ -3,7 +3,8 @@
   "hero": {
     "title": "Hear less. Guess faster.",
     "body": "Each round opens more of the song, from 2 to 30 seconds. The earlier you guess, the more you score.",
-    "cta": "Solo play"
+    "cta": "Solo play",
+    "adminDashboard": "Dashboard"
   },
   "ladder": {
     "label": "The five listening levels of a round",

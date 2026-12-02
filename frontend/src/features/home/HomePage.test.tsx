@@ -3,8 +3,9 @@ import { render, screen, within } from '@testing-library/react'
 import { I18nextProvider } from 'react-i18next'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import i18n from '@/i18n'
+import { useSessionStore } from '@/shared/session/store'
 import { HomePage } from './HomePage'
 
 function renderPage() {
@@ -22,6 +23,23 @@ function renderPage() {
 }
 
 describe('HomePage', () => {
+  afterEach(() => {
+    useSessionStore.getState().setRole(null)
+  })
+
+  it('shows the dashboard button only to an admin', () => {
+    for (const role of [null, 'GUEST', 'USER'] as const) {
+      useSessionStore.getState().setRole(role)
+      const { unmount } = renderPage()
+      expect(screen.queryByRole('link', { name: 'Dashboard' })).not.toBeInTheDocument()
+      unmount()
+    }
+
+    useSessionStore.getState().setRole('ADMIN')
+    renderPage()
+    expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('href', '/admin')
+  })
+
   it('has one h1 and a primary action to solo play', () => {
     renderPage()
 

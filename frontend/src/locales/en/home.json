@@ -30,14 +30,6 @@
     "quick": {
       "title": "Quick match",
       "description": "We match you with other players, ranked."
-    },
-    "rooms": {
-      "title": "Open rooms",
-      "description": "Browse public rooms waiting for players and jump in."
-    },
-    "leaderboard": {
-      "title": "Leaderboard",
-      "description": "See who is on top and where you rank."
     }
   },
   "how": {

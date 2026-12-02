@@ -3,7 +3,8 @@
   "hero": {
     "title": "Nghe ít. Đoán nhanh.",
     "body": "Mỗi vòng mở dần đoạn nhạc từ 2 đến 30 giây. Đoán càng sớm, điểm càng cao.",
-    "cta": "Chơi đơn"
+    "cta": "Chơi đơn",
+    "adminDashboard": "Dashboard"
   },
   "ladder": {
     "label": "Năm mốc nghe trong một vòng",

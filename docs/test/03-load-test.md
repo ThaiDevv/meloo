@@ -16,9 +16,11 @@ Nguồn số liệu local ngày 02/12/2026, 09:05:15–09:05:56 UTC · backend `
 
 Mục tiêu lấy từ [SRS §4](../srs/01-srs.md#4-yêu-cầu-phi-chức-năng) và quy trình `meloo-testing`. k6 tính lỗi HTTP trên các request có mã khác kỳ vọng hoặc gặp lỗi truyền tải. Một phòng lỗi nếu thiếu thành viên, vòng, clip hoặc kết quả cuối trận, gặp lỗi STOMP hoặc hết thời gian chờ. Độ trễ bằng thời điểm nhận tại k6 trừ `serverTime` của `ROUND_PREPARE`, `ROUND_START`, `ROUND_END` và `MATCH_FINISHED`. Báo cáo p95 và dùng mẫu lớn nhất để kiểm ngưỡng NFR-02. Số đo tài nguyên local bao gồm tiến trình khác trên cùng máy. Kết luận NFR-03 chờ phép đo EC2.
 
+Kiểm tra lại sau review ngày 02/12/2026. Hai lượt local đều đạt đỉnh 20 phòng, đủ 1.000 kết quả người chơi theo vòng và 0 lỗi HTTP. Lượt đầu sau khi khởi động backend vượt ngưỡng p95 HTTP (454,67 ms). Lượt thứ hai với backend giữ nguyên đạt 55,99 ms. Độ trễ sự kiện nhỏ nhất 0 ms ở cả hai lượt, lớn nhất lần lượt 69 ms và 13 ms.
+
 ## Chạy trên EC2 vào giờ thấp điểm
 
-1. Thái chọn khung giờ và xác nhận môi trường được phép đo. Ghi ngày giờ UTC, commit backend, loại EC2, tình trạng cache và bộ đề có ít nhất 10 bài đang bật, có preview. Chạy k6 từ máy đo riêng. Kiểm tra đồng bộ giờ UTC trên EC2 và máy đo, chẳng hạn bằng `timedatectl show -p NTPSynchronized`.
+1. Thái chọn khung giờ và xác nhận môi trường được phép đo. Ghi ngày giờ UTC, commit backend, loại EC2, tình trạng cache và bộ đề có ít nhất 10 bài đang bật, có preview. Chạy k6 từ máy đo riêng. Kiểm tra đồng bộ giờ và ghi độ lệch so với nguồn thời gian trên cả hai máy bằng `chronyc tracking` hoặc `timedatectl timesync-status`.
 2. Từ máy đo có quyền truy cập RDS qua đường vận hành hiện có, tạo một mã lượt chạy mới và lưu manifest riêng. Mỗi token seed chỉ dùng một lần và hết hạn sau một giờ. Rate limit tạo khách giữ ở 5 lần/giờ/IP. Dùng `ROOMS=1` để smoke test nếu cần, sau đó dùng mã và manifest mới cho lần đo đủ tải.
 
    ```sh
@@ -49,7 +51,7 @@ Mục tiêu lấy từ [SRS §4](../srs/01-srs.md#4-yêu-cầu-phi-chức-năng)
      run --quiet --out json=/run/load/metrics.json /perf/rooms.js > "$RUN_DIR/k6.log" 2>&1
    ```
 
-   Xác nhận `rooms_finished=20`, `player_rounds_finished=1000`, `peak=20` và `active=0`. Mỗi phòng được tính từ khi đủ 5 người nhận `ROUND_START` vòng 1 đến khi người đầu tiên nhận `ROUND_END` vòng 10 hoặc phòng lỗi.
+   Xác nhận `rooms_finished=20`, `player_rounds_finished=1000`, `peak=20` và `active=0`. Mỗi phòng được tính từ khi đủ 5 người nhận `ROUND_START` vòng 1 đến khi người đầu tiên nhận `ROUND_END` vòng 10 hoặc phòng lỗi. Nếu `match_event_latency` có mẫu âm, lượt đo không hợp lệ cho NFR-02. Kiểm tra lại đồng hồ hai máy rồi chạy lượt mới.
 
    ```sh
    jq -rs '[.[] | select(.type=="Point" and .metric=="room_active")] | sort_by(.data.time)
@@ -58,7 +60,7 @@ Mục tiêu lấy từ [SRS §4](../srs/01-srs.md#4-yêu-cầu-phi-chức-năng)
      "$RUN_DIR/metrics.json"
    ```
 
-5. Khi k6 dừng, chờ các phòng thử nghiệm đóng và các listener lưu lịch sử, analytics hoàn tất. Từ phiên PostgreSQL được phép, dùng đúng mã lượt chạy để dọn guest, refresh token, lịch sử, thống kê và sự kiện do lượt chạy tạo. Script đối chiếu cả UUID xác định theo mã lượt và biệt danh. Nếu phát hiện trận có người ngoài lượt chạy, giao dịch dọn bị hủy. Xuất KPI beta sau khi cleanup thành công và xóa file manifest.
+5. Sau khi k6 dừng, chờ ít nhất 40 giây theo cấu hình mặc định (10 giây podium và 30 giây disconnect) và xác nhận các phòng thử nghiệm đã đóng. Từ phiên PostgreSQL được phép, dùng đúng mã lượt chạy để dọn guest, refresh token, lịch sử, thống kê và sự kiện. Script đối chiếu UUID và biệt danh, rồi hủy giao dịch nếu có người ngoài lượt chạy hoặc còn publication trận thiếu `completion_date`. Nếu báo `Pending match event publications`, giữ mã lượt chạy và chạy lại sau khi listener lưu xong. Xuất KPI beta sau khi cleanup thành công và xóa file manifest.
 
    ```sh
    psql -X -v run_id="$(cat "$RUN_DIR/run-id")" -f perf/cleanup.sql &&

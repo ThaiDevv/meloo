@@ -37,7 +37,7 @@ export const options = {
   thresholds: {
     http_req_duration: ['p(95)<300'],
     http_req_failed: ['rate<0.01'],
-    match_event_latency: ['max<200'],
+    match_event_latency: ['min>=0', 'max<200'],
     room_failed: ['rate<0.01'],
     rooms_finished: [`count==${rooms}`],
     player_rounds_finished: [`count==${rooms * rounds * playersPerRoom}`],
@@ -55,6 +55,7 @@ async function request(method, path, status, { payload, token, refresh, audio = 
         ...(token && { Authorization: `Bearer ${token}` }),
         ...(refresh && { Cookie: `meloo_refresh=${refresh}` }),
       },
+      ...(refresh && { jar: new http.CookieJar() }),
       timeout: '10s', redirects: 0, tags: { name },
       responseType: audio ? 'none' : 'text',
       responseCallback: http.expectedStatuses(status),

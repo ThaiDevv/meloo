@@ -14,30 +14,48 @@ JOIN app_user u ON u.id = md5('meloo/qa-03/' || r.id || '/' || n)::uuid
   AND u.nickname = 'k6-' || r.id || '-' || lpad(n::text, 3, '0')
 WHERE u.kind = 'GUEST' AND u.role = 'USER' AND u.email IS NULL AND u.merged_into_id IS NULL;
 
--- Include started-only matches, even if the analytics listener has not written them.
-CREATE TEMP TABLE qa_started ON COMMIT DROP AS
-SELECT e.serialized_event::jsonb AS payload FROM event_publication e
-WHERE e.event_type = 'com.meloo.game.events.MatchStarted'
-  AND e.serialized_event::jsonb -> 'playerIds' ?| ARRAY(SELECT id::text FROM qa_users);
+-- Find matches from either publication, even before any listener writes a projection.
+CREATE TEMP TABLE qa_published_matches ON COMMIT DROP AS
+WITH publications AS (
+  SELECT event_type, serialized_event::jsonb AS payload FROM event_publication
+  WHERE event_type IN ('com.meloo.game.events.MatchStarted', 'com.meloo.game.events.MatchFinished')
+)
+SELECT payload, players
+FROM publications
+CROSS JOIN LATERAL (
+  SELECT CASE WHEN event_type = 'com.meloo.game.events.MatchStarted' THEN payload -> 'playerIds'
+    ELSE (SELECT jsonb_agg(p -> 'userId') FROM jsonb_array_elements(payload -> 'players') AS p)
+  END AS players
+) participants
+WHERE players ?| ARRAY(SELECT id::text FROM qa_users);
 
 CREATE TEMP TABLE qa_matches ON COMMIT DROP AS
 SELECT DISTINCT mp.match_id AS id FROM match_player mp JOIN qa_users u ON u.id = mp.user_id
 UNION
-SELECT (payload ->> 'matchId')::uuid FROM qa_started
+SELECT (payload ->> 'matchId')::uuid FROM qa_published_matches
 UNION
 SELECT (e.props ->> 'matchId')::uuid
 FROM analytics_event e
-WHERE e.event_type = 'MATCH_STARTED'
+WHERE e.event_type IN ('MATCH_STARTED', 'MATCH_FINISHED')
   AND e.props -> 'players' ?| ARRAY(SELECT id::text FROM qa_users);
 
 DO $$
 BEGIN
   IF EXISTS (
+    SELECT 1 FROM event_publication e
+    JOIN qa_matches q ON e.serialized_event::jsonb ->> 'matchId' = q.id::text
+    WHERE e.event_type IN ('com.meloo.game.events.MatchStarted', 'com.meloo.game.events.MatchFinished')
+      AND e.completion_date IS NULL
+  ) THEN
+    RAISE EXCEPTION 'Pending match event publications. Wait for listeners and retry cleanup.';
+  END IF;
+
+  IF EXISTS (
     SELECT 1 FROM qa_matches q JOIN match m USING (id)
     WHERE m.type <> 'PRIVATE_ROOM' OR m.ranked
   ) OR EXISTS (
-    SELECT 1 FROM qa_started
-    CROSS JOIN LATERAL jsonb_array_elements_text(payload -> 'playerIds') AS p(id)
+    SELECT 1 FROM qa_published_matches
+    CROSS JOIN LATERAL jsonb_array_elements_text(players) AS p(id)
     WHERE payload ->> 'type' <> 'PRIVATE_ROOM' OR (payload ->> 'ranked')::boolean
        OR NOT EXISTS (SELECT 1 FROM qa_users u WHERE u.id::text = p.id)
   ) OR EXISTS (

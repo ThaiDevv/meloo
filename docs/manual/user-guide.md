@@ -1,6 +1,6 @@
 # Hướng dẫn sử dụng Meloo cho người chơi
 
-> **Tài liệu thuộc:** `MEL-100` (`DOC-07`) · **Nguồn đối chiếu:** router thật trong `frontend/src/features/*/routes.tsx`, nhãn giao diện tiếng Việt trong `frontend/src/locales/vi/*.json`, thanh điều hướng `Header.tsx` / `HomePage.tsx` (cập nhật `MEL-97` PR `#139`, `#140`) và quy tắc nghiệp vụ [`docs/srs/02-business-rules.md`](../srs/02-business-rules.md).
+> **Tài liệu thuộc:** `MEL-100` (`DOC-07`) · **Nguồn đối chiếu:** router thật trong `frontend/src/features/*/routes.tsx`, nhãn giao diện tiếng Việt trong `frontend/src/locales/vi/*.json`, thanh điều hướng `Header.tsx` / `HomePage.tsx` (cập nhật `MEL-97` PR `#139`, `#140`, `#141`, `#142`) và quy tắc nghiệp vụ [`docs/srs/02-business-rules.md`](../srs/02-business-rules.md).
 
 Meloo là trò chơi web đoán tên bài hát dựa trên đoạn preview khoảng 30 giây. Mỗi vòng mở dần 5 mức nghe từ **2 giây** đến **30 giây** — đoán càng sớm, điểm càng cao.
 
@@ -27,7 +27,7 @@ Cuối mỗi trang (Footer) có hai liên kết pháp lý: **Chính sách quyề
 
 ![Trang chủ Meloo](images/user-home.png)
 
-Trên trang chủ có nút **Chơi đơn** nổi bật ở phần đầu trang, minh họa 5 mức nghe (`2s`, `5s`, `10s`, `20s`, `30s`) và khu vực **Chọn cách chơi** với 6 lối vào trực tiếp:
+Trên trang chủ có nút **Chơi đơn** nổi bật ở phần đầu trang (tài khoản `ADMIN` thấy thêm nút **Dashboard** dẫn tới `/admin` ngay bên cạnh), minh họa 5 mức nghe (`2s`, `5s`, `10s`, `20s`, `30s`) và khu vực **Chọn cách chơi** với 4 lối vào trực tiếp:
 
 | Thẻ trên Trang chủ | Đường dẫn | Mô tả |
 |---|---|---|
@@ -35,8 +35,8 @@ Trên trang chủ có nút **Chơi đơn** nổi bật ở phần đầu trang, 
 | **Thử thách ngày** | `/daily` | Mỗi ngày một bài chung cho mọi người. |
 | **Tạo phòng** | `/rooms/new` | Tạo phòng riêng hoặc công khai 2–5 người, kèm ô nhập mã phòng. |
 | **Ghép trận nhanh** | `/quick-match` | Ghép ngẫu nhiên 2–5 người đã đăng nhập, **chế độ xếp hạng duy nhất**. |
-| **Phòng có sẵn** | `/rooms` | Duyệt các phòng công khai đang chờ người và vào chơi ngay. |
-| **Bảng xếp hạng** | `/leaderboard` | Xem thứ hạng toàn thời gian và bảng thử thách hôm nay. |
+
+Hai mục **Phòng** (danh sách phòng công khai tại `/rooms`) và **Bảng xếp hạng** (`/leaderboard`) nằm trực tiếp trên thanh điều hướng trên cùng (Header) ở mọi màn hình.
 
 ![Khu vực Chọn cách chơi trên trang chủ](images/user-home-modes.png)
 
@@ -46,7 +46,11 @@ Trên trang chủ có nút **Chơi đơn** nổi bật ở phần đầu trang, 
 
 ### 2.1 Chơi với tư cách Khách (`/start`)
 
-Khi bạn chưa có phiên chơi và truy cập một chế độ cần định danh (như `/solo`, `/daily`, `/rooms/new`, `/r/:code`, `/profile`), hệ thống chuyển đến màn hình **Vào chơi** (`/start`):
+Khi chưa có phiên chơi:
+- Mở trực tiếp `/daily`, `/profile` hoặc vào phòng `/r/:code` sẽ chuyển ngay sang màn hình **Vào chơi** (`/start`).
+- Mở `/solo` hoặc `/rooms/new` vẫn hiển thị sẵn biểu mẫu chọn bộ nhạc/cài đặt; chỉ sau khi bạn bấm **Vào trận** (ở `/solo`) hoặc **Tạo phòng** (ở `/rooms/new`) và máy chủ trả lỗi chưa xác thực (`401`), ứng dụng mới chuyển tới `/start` rồi đưa bạn quay lại sau khi đặt biệt danh.
+
+Trên màn hình **Vào chơi** (`/start`):
 
 1. Nhập **Biệt danh** dài từ **3 đến 20 ký tự**, không chứa từ cấm (`BR-22`).
 2. Chọn 1 trong 8 **Avatar** có sẵn: *Guitar*, *Trống*, *Tai nghe*, *Đĩa than*, *Micro*, *Piano*, *Radio*, *Sóng âm*.
@@ -57,7 +61,7 @@ Khi bạn chưa có phiên chơi và truy cập một chế độ cần định 
 **Quyền lợi và giới hạn của Khách (`BR-20`):**
 - Chơi được **Chơi đơn**, **Thử thách ngày**, **Tạo phòng** và vào **Phòng riêng / Phòng công khai**.
 - **Không** vào được **Ghép trận nhanh** (chế độ xếp hạng yêu cầu tài khoản đăng nhập).
-- Xem được **Bảng xếp hạng** và **Hồ sơ** (chỉ xem lịch sử, thống kê, huy hiệu của phiên khách), nhưng **không** có tên trên bảng xếp hạng chính.
+- Xem được **Bảng xếp hạng** và **Hồ sơ** (chỉ xem lịch sử, thống kê, huy hiệu của phiên khách), nhưng **không** có tên trên bảng xếp hạng chính. Do thanh điều hướng của phiên khách chỉ hiển thị nút **Đăng nhập**, khách truy cập trực tiếp đường dẫn **`/profile`** trên trình duyệt để xem hồ sơ của mình.
 - Dữ liệu phiên khách tự động bị xóa sau **30 ngày không hoạt động**; khách không có nút tự xóa tài khoản.
 
 ### 2.2 Đăng nhập bằng Google / Facebook & Gộp dữ liệu khách
@@ -129,7 +133,7 @@ Chơi đơn là chế độ **Luyện tập** cá nhân: không giới hạn th�
 3. Sau mỗi vòng, xem đáp án và điểm vòng, bấm **Vòng tiếp theo** (hoặc **Xem kết quả** ở vòng cuối).
 4. **Thoát / Tiếp tục trận (`BR-23`):**
    - Bấm **Thoát** để mở hộp thoại **Bỏ trận?** (các vòng đã xong vẫn được lưu, vòng đang dở tính 0 điểm).
-   - Nếu bạn lỡ đóng trình duyệt, server giữ trận trong **30 phút** — quay lại `/solo` và bấm **Chơi tiếp** để chơi đúng vòng và mức nghe đã mở (không đổi bài).
+   - Nếu bạn lỡ đóng trình duyệt, server giữ trận trong **30 phút** — quay lại `/solo` và bấm **Vào trận**; khi máy chủ trả về mã `SOLO_MATCH_IN_PROGRESS`, thông báo trận chưa xong cùng nút **Chơi tiếp** sẽ xuất hiện để bạn quay lại đúng vòng và mức nghe đã mở (không đổi bài).
 5. Tại màn **Tổng kết trận luyện tập**, bạn có thể bấm **Chơi lại**, **Chia sẻ** kết quả hoặc **Đổi số vòng hoặc bộ nhạc**.
 
 ---
@@ -166,7 +170,7 @@ Phòng tự tạo hỗ trợ **2 đến 5 người**, gồm hai loại: **Phòng
 ### 6.2 Vào phòng bằng mã/link & Duyệt phòng công khai (`/rooms`, `/r/:code`)
 
 - **Vào bằng mã hoặc link:** Ở cột phải của trang `/rooms/new` có mục **Đã có mã phòng?** — dán mã phòng 6 ký tự (chữ in hoa và số, bỏ các ký tự dễ nhầm `0, O, 1, I, L`) hoặc dán trực tiếp đường link rồi bấm **Vào phòng**. Bạn cũng có thể mở thẳng link dạng `/r/<MÃ_PHÒNG>`.
-- **Vào Phòng công khai:** Bấm **Phòng** trên thanh điều hướng (hoặc **Phòng có sẵn** trên Trang chủ) để mở `/rooms`. Danh sách **Phòng đang chờ** tự làm mới, hiển thị bộ nhạc, tên chủ phòng, số vòng và sĩ số (`n/max`). Bấm **Vào phòng** ở phòng chưa đầy.
+- **Vào Phòng công khai:** Bấm **Phòng** trên thanh điều hướng trên cùng để mở `/rooms`. Danh sách **Phòng đang chờ** tự làm mới, hiển thị bộ nhạc, tên chủ phòng, số vòng và sĩ số (`n/max`). Bấm **Vào phòng** ở phòng chưa đầy.
 
 ![Danh sách Phòng công khai đang chờ](images/user-rooms-public.png)
 
@@ -240,7 +244,8 @@ Khối **Vị trí của bạn** hiển thị hạng hiện tại của tài kho
 
 ### 9.1 Trang Hồ sơ (`/profile`) & Chi tiết trận (`/profile/matches/:matchId`)
 
-Mở menu tài khoản ở góc phải thanh trên cùng → chọn **Hồ sơ** (hoặc truy cập trực tiếp `/profile`):
+- **Tài khoản đã đăng nhập (`USER` / `ADMIN`):** Mở menu tài khoản ở góc phải thanh trên cùng → chọn **Hồ sơ** (hoặc truy cập trực tiếp `/profile`).
+- **Phiên Khách:** Do thanh trên cùng của khách chỉ hiển thị nút **Đăng nhập**, truy cập trực tiếp đường dẫn **`/profile`** trên trình duyệt để xem hồ sơ chỉ đọc của phiên hiện tại.
 
 ![Trang Hồ sơ và Huy hiệu thành tích](images/user-profile.png)
 

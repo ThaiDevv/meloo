@@ -11,12 +11,15 @@ Trang quản trị Meloo dành riêng cho tài khoản có vai trò **`ADMIN`** 
 ### 1.1 Cấp quyền quản trị viên (`ADMIN`)
 
 Hệ thống có hai cách cấp quyền `ADMIN`:
-1. **Khởi tạo ban đầu (Bootstrap):** Khai báo danh sách email quản trị viên đầu tiên trong biến môi trường `MELOO_ADMIN_EMAILS` (ánh xạ tới `meloo.admin.emails` trong `backend/src/main/resources/config/identity.yml`, phân cách bằng dấu phẩy). Khi tài khoản đăng ký bằng email đó đăng nhập qua OAuth, hệ thống cấp vai trò `ADMIN` (`BR-28`).
+1. **Khởi tạo ban đầu (Bootstrap):** Khai báo danh sách email quản trị viên đầu tiên trong biến môi trường `MELOO_ADMIN_EMAILS` (ánh xạ tới `meloo.admin.emails` trong `backend/src/main/resources/config/identity.yml`, phân cách bằng dấu phẩy). Trên EC2, biến này cần được chuyển tiếp bền vững qua `/opt/meloo/docker-compose.override.yml` để không bị CD ghi đè (xem [Hướng dẫn triển khai — mục 4.2](deployment-guide.md#42-cấu-hình-optmeloo--khởi-chạy-dịch-vụ-trên-ec2)).
+   - **Điều kiện xác minh email:** Khi tài khoản đăng nhập bằng **Google** có email đã xác minh (`emailVerified = true` trong `OAuthAccountService`), hệ thống tự cấp vai trò `ADMIN` (`BR-28`). Đăng nhập **Facebook** hiện luôn truyền `emailVerified = false` (`OAuthLoginSupport`) nên **không** kích hoạt bootstrap `ADMIN` qua `MELOO_ADMIN_EMAILS`.
 2. **Nâng quyền từ trang quản trị:** Một quản trị viên hiện có vào `/admin/users`, chọn tài khoản đã đăng ký và thực hiện **Đổi vai trò** từ **Người dùng** (`USER`) sang **Quản trị viên** (`ADMIN`).
 
 ### 1.2 Cơ chế bảo vệ hai lớp (Frontend & Backend)
 
-- **Cách vào trang quản trị:** Thanh điều hướng công khai (`Header.tsx`) và menu tài khoản (`AccountMenu.tsx`) không hiển thị đường dẫn quản trị. Sau khi đăng nhập bằng tài khoản `ADMIN`, truy cập trực tiếp địa chỉ **`/admin`**.
+- **Cách vào trang quản trị:** Thanh điều hướng trên cùng (`Header.tsx`) và menu tài khoản (`AccountMenu.tsx`) không hiển thị đường dẫn quản trị. Sau khi đăng nhập bằng tài khoản `ADMIN`, bạn vào trang quản trị bằng một trong hai cách:
+  1. Bấm nút **Dashboard** hiển thị ngay cạnh nút **Chơi đơn** ở phần đầu Trang chủ (`/` — bổ sung tại PR `#142`).
+  2. Truy cập trực tiếp địa chỉ **`/admin`**.
 - **Lớp bảo vệ Frontend (`AdminShell`):**
   - Chờ khôi phục phiên từ refresh cookie trước khi điều hướng để tránh đá nhầm khi tải lại trang.
   - Nếu người dùng có vai trò khác `ADMIN` (như `USER` hoặc `GUEST`) → tự động chuyển về `/`.
@@ -43,6 +46,8 @@ Thanh menu quản trị (`Menu quản trị`) nằm ngay dưới tiêu đề **Q
 ## 2. Tổng quan — Dashboard (`/admin`)
 
 ![Màn hình Tổng quan quản trị](images/admin-dashboard.png)
+
+> *Chú thích ảnh chụp:* Ảnh chụp từ chế độ preview mock (`VITE_API_MOCK=true`) nên 2 thẻ **Phòng đang mở** và **Người đang chơi** hiển thị số liệu mẫu từ fixture; trên backend production hiện tại (`DashboardService`), hai chỉ số này trả về `0` kèm nhãn *«Chưa thu thập số liệu»*.
 
 > *Lưu ý từ hệ thống:* Số liệu phân tích loại trừ các tài khoản quản trị viên (và danh sách `meloo.admin.excluded-user-ids` nếu cấu hình) để phản ánh đúng hành vi người chơi thật.
 
@@ -192,6 +197,8 @@ Danh sách từ và cụm từ cấm được áp dụng đồng thời cho **ti
 ## 7. Nhật ký quản trị (`/admin/audit`)
 
 ![Màn hình Nhật ký quản trị](images/admin-audit.png)
+
+> *Chú thích ảnh chụp:* Dòng nhật ký trong ảnh hiển thị mã `USER_LOCK` từ fixture hợp đồng mẫu; trên backend thật (`AdminModerationService`), thao tác khóa tài khoản được ghi với mã `USER_LOCKED` đúng như bảng tra cứu mục 7.2 bên dưới.
 
 Trang **Nhật ký** hiển thị danh sách **chỉ đọc** và **bất biến** mọi thao tác quản trị (không thể sửa hoặc xóa, kể cả khi tài khoản liên quan tự xóa — `BR-28`).
 

@@ -57,24 +57,25 @@ Mặc định PostgreSQL 17 lắng nghe tại `127.0.0.1:5432` với database/us
 
 ### Bước 3: Chạy Backend & nạp dữ liệu kho nhạc (Seed)
 
-Nạp biến môi trường local (tham khảo `.env.example`, chú ý `MELOO_JWT_SECRET` và `MELOO_AUDIO_HMAC_SECRET` bắt buộc tối thiểu 32 byte và khác nhau trên production):
+Nạp biến môi trường local (tham khảo `.env.example`, chú ý `MELOO_JWT_SECRET` và `MELOO_AUDIO_HMAC_SECRET` bắt buộc tối thiểu 32 byte và khác nhau trên production), sau đó build & kiểm tra:
 
 ```bash
 set -a && source .env && set +a
 cd backend
 ./mvnw spotless:apply verify
-./mvnw spring-boot:run
 ```
 
-**Nạp kho nhạc khởi tạo (1.914 bài hát thật từ Deezer, 8 thể loại, 8 bộ đề tuyển chọn — idempotent):**
+`spring-boot:run` chạy web server ở foreground trên cổng `8080` và mặc định **tắt** nạp seed (`meloo.catalog.seed.enabled=false`). Không chạy đồng thời hai lệnh `spring-boot:run` trên cùng cổng `8080`:
 
-Từ thư mục `backend/` (đối chiếu [`docs/runbooks/catalog-seed.md`](../runbooks/catalog-seed.md)):
-
-```bash
-./mvnw spring-boot:run -Dspring-boot.run.arguments="--meloo.catalog.seed.enabled=true"
-```
-
-Hoặc đặt biến môi trường `export MELOO_CATALOG_SEED_ENABLED=true` trước khi chạy `./mvnw spring-boot:run`.
+- **Lần khởi động đầu tiên (nạp 1.914 bài hát thật từ Deezer, 8 thể loại, 8 bộ đề tuyển chọn — idempotent, đối chiếu [`docs/runbooks/catalog-seed.md`](../runbooks/catalog-seed.md)):** chạy thay cho lệnh khởi động thường:
+  ```bash
+  ./mvnw spring-boot:run -Dspring-boot.run.arguments="--meloo.catalog.seed.enabled=true"
+  ```
+  *(Hoặc đặt `export MELOO_CATALOG_SEED_ENABLED=true` trước khi chạy `./mvnw spring-boot:run`.)* Nếu backend đã chạy sẵn ở cổng `8080`, hãy dừng tiến trình cũ (`Ctrl+C`) trước khi chạy lệnh có cờ seed.
+- **Các lần khởi động tiếp theo (sau khi DB đã có kho nhạc):**
+  ```bash
+  ./mvnw spring-boot:run
+  ```
 
 **Kiểm tra backend hoạt động (Health probes):**
 - Liveness: `http://localhost:8080/actuator/health/liveness`
@@ -87,7 +88,7 @@ Hoặc đặt biến môi trường `export MELOO_CATALOG_SEED_ENABLED=true` tr�
 
 ### Bước 4: Cài đặt & chạy Frontend
 
-Từ thư mục `frontend/` (đối chiếu `frontend/AGENTS.md` và `frontend/package.json`):
+Mở **một terminal khác tại thư mục gốc repository** (giữ nguyên terminal backend đang chạy ở Bước 3), sau đó đi vào thư mục `frontend/` (đối chiếu `frontend/AGENTS.md` và `frontend/package.json`):
 
 ```bash
 cd frontend
@@ -114,6 +115,8 @@ pnpm install --frozen-lockfile
 | Kiểm tra đủ khóa i18n `vi` / `en` | `python3 ../.claude/skills/meloo-qa-check/scripts/check-i18n-parity.py src/locales` |
 
 ### Bước 5: Dừng & dọn môi trường Local
+
+Chạy từ **thư mục gốc repository** (nơi chứa đường dẫn `infra/docker-compose.yml`):
 
 ```bash
 # Dừng PostgreSQL (giữ lại dữ liệu)
@@ -203,7 +206,9 @@ Cấu hình tại **Settings → Secrets and variables → Actions** cho workflo
 
 ## 4. Triển khai Backend lên AWS (EC2 + RDS + Caddy + Docker Compose)
 
-Chi tiết từng nút bấm trên AWS Console nằm trong runbook [`docs/runbooks/aws-setup.md`](../runbooks/aws-setup.md) và [`infra/compose/README.md`](../../infra/compose/README.md). Dưới đây là trình tự chuẩn hóa (toàn bộ tài nguyên đặt tại region **`ap-southeast-1` — Singapore**, tối ưu trong Free Tier):
+Chi tiết từng nút bấm trên AWS Console nằm trong runbook [`docs/runbooks/aws-setup.md`](../runbooks/aws-setup.md) và [`infra/compose/README.md`](../../infra/compose/README.md). Dưới đây là trình tự chuẩn hóa (toàn bộ tài nguyên đặt tại region **`ap-southeast-1` — Singapore**).
+
+> **Lưu ý về chi phí & AWS Free Tier:** Quyền lợi miễn phí phụ thuộc vào gói tài khoản, số dư credit và thời hạn Free Tier của từng tài khoản AWS ([AWS Free Tier](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier.html)). Ngoài định mức giờ IPv4 miễn phí (nếu có), địa chỉ **IPv4 công khai** (gồm cả Elastic IP đang gắn vào EC2 lẫn khi để trống) có mức phí **`$0.005/giờ`** theo biểu giá [AWS VPC Pricing](https://aws.amazon.com/vpc/pricing/). Luôn bật AWS Budget $1.00 ở bước 1 để theo dõi sát chi phí thực tế.
 
 ### 4.1 Chuẩn bị hạ tầng AWS & DNS
 
@@ -223,7 +228,7 @@ Chi tiết từng nút bấm trên AWS Console nằm trong runbook [`docs/runboo
      ```
    - Kiểm tra sau bootstrap: `free -h` (Swap `2.0Gi`), `docker compose version`, `cat /etc/docker/daemon.json`.
 4. **Khởi tạo AWS RDS PostgreSQL 17 (`meloo-prod-db`):**
-   - Engine PostgreSQL `17.x`, Free tier, `db.t4g.micro` hoặc `db.t3.micro`, `20 GiB` (tắt *storage autoscaling*), **Public access = No**, VPC SG = `meloo-rds-sg`, database khởi tạo `meloo`, bật **Automated backups (7 days)** và mã hóa.
+   - Engine PostgreSQL `17.x`, mẫu Free tier (tùy điều kiện tài khoản), `db.t4g.micro` hoặc `db.t3.micro`, `20 GiB` (tắt *storage autoscaling*), **Public access = No**, VPC SG = `meloo-rds-sg`, database khởi tạo `meloo`, bật **Automated backups (7 days)** và mã hóa.
    - Kiểm tra thông mạng từ EC2: `nc -zv <RDS_ENDPOINT> 5432` (phải báo `succeeded!`; từ máy local phải bị timeout/refused).
 5. **Cấu hình Cloudflare DNS:**
    - Bản ghi `A`/`CNAME` cho `@` trỏ về Vercel (**DNS only — đám mây xám**).
@@ -237,6 +242,7 @@ Chi tiết từng nút bấm trên AWS Console nằm trong runbook [`docs/runboo
    scp -i ~/.ssh/meloo-ec2-key.pem infra/compose/docker-compose.prod.yml ubuntu@<ELASTIC_IP>:/opt/meloo/docker-compose.yml
    scp -i ~/.ssh/meloo-ec2-key.pem infra/aws/env.prod.example ubuntu@<ELASTIC_IP>:/opt/meloo/
    ```
+   *(Dùng `infra/compose/docker-compose.prod.yml` thay cho bản bootstrap ban đầu `infra/aws/docker-compose.prod.yml` ở [`aws-setup.md`](../runbooks/aws-setup.md) để đồng nhất với bản CD hiện hành đã tích hợp Sentry và Tomcat JSON access log.)*
 2. Trên EC2, tạo `/opt/meloo/.env` từ `env.prod.example`, điền RDS endpoint, mật khẩu, tên miền `API_DOMAIN`, `ACME_EMAIL`, `MELOO_CORS_ALLOWED_ORIGINS`, hai khóa ngẫu nhiên khác nhau (`openssl rand -base64 48`) cho `MELOO_JWT_SECRET` và `MELOO_AUDIO_HMAC_SECRET`, cùng cấu hình Google OAuth (nếu bật) và `SENTRY_DSN` (nếu bật). Sau đó khóa quyền file:
    ```bash
    cd /opt/meloo
@@ -244,37 +250,53 @@ Chi tiết từng nút bấm trên AWS Console nằm trong runbook [`docs/runboo
    nano .env
    chmod 600 /opt/meloo/.env
    ```
-   - **Lưu ý chuyển tiếp biến vào container:** `infra/compose/docker-compose.prod.yml` khai báo tường minh từng biến trong mục `environment:` (chưa dùng `env_file:`). Hiện Compose đã chuyển tiếp sẵn `DB_*`, `MELOO_CORS_ALLOWED_ORIGINS`, `MELOO_JWT_SECRET`, `MELOO_AUDIO_HMAC_SECRET`, nhóm `MELOO_GOOGLE_*`, `MELOO_SPA_ORIGIN` và `SENTRY_DSN`. Nếu cần bật thêm `MELOO_ADMIN_EMAILS`, `MELOO_ADMIN_BETA_START`, nhóm `MELOO_IDENTITY_FACEBOOK_*` hoặc `MELOO_CATALOG_HEALTHCHECK_*` trên EC2, phải khai báo bổ sung biến tương ứng trong `environment:` của Compose trước khi chạy `docker compose up -d backend`.
-   - **Nếu bật Google OAuth (`MEL-113`):** Tạo OAuth Client loại **Web application** trên Google Cloud Console với Authorized redirect URI `https://<API_DOMAIN>/api/v1/auth/oauth2/google/callback`, đặt `MELOO_GOOGLE_OAUTH_ENABLED=true`, `MELOO_GOOGLE_CLIENT_ID`, `MELOO_GOOGLE_CLIENT_SECRET`, `MELOO_SPA_ORIGIN=https://<domain-frontend>`.
-3. Khởi động dịch vụ:
+   - **Truyền biến bổ sung bền vững qua CD (`docker-compose.override.yml`):** `infra/compose/docker-compose.prod.yml` khai báo tường minh từng biến trong mục `environment:` (hiện chuyển tiếp sẵn `DB_*`, `MELOO_CORS_ALLOWED_ORIGINS`, `MELOO_JWT_SECRET`, `MELOO_AUDIO_HMAC_SECRET`, nhóm `MELOO_GOOGLE_*`, `MELOO_SPA_ORIGIN`, `SENTRY_DSN`). **Không** sửa trực tiếp `/opt/meloo/docker-compose.yml` vì mỗi lần CD chạy sẽ chép đè file này (`.github/workflows/deploy-backend.yml`). Khi cần bật `MELOO_ADMIN_EMAILS`, `MELOO_ADMIN_BETA_START`, Facebook OAuth hoặc job kiểm tra preview trên EC2, khai báo giá trị trong `/opt/meloo/.env` rồi tạo thêm `/opt/meloo/docker-compose.override.yml` (Docker Compose tự gộp và CD không ghi đè):
+     ```yaml
+     services:
+       backend:
+         environment:
+           - MELOO_ADMIN_EMAILS=${MELOO_ADMIN_EMAILS:-}
+           - MELOO_ADMIN_BETA_START=${MELOO_ADMIN_BETA_START:-}
+           - MELOO_IDENTITY_FACEBOOK_ENABLED=${MELOO_IDENTITY_FACEBOOK_ENABLED:-false}
+           - MELOO_IDENTITY_FACEBOOK_CLIENT_ID=${MELOO_IDENTITY_FACEBOOK_CLIENT_ID:-}
+           - MELOO_IDENTITY_FACEBOOK_CLIENT_SECRET=${MELOO_IDENTITY_FACEBOOK_CLIENT_SECRET:-}
+           - MELOO_CATALOG_HEALTHCHECK_ENABLED=${MELOO_CATALOG_HEALTHCHECK_ENABLED:-false}
+     ```
+   - **Nếu bật Google OAuth (`MEL-113`):** Tạo OAuth Client loại **Web application** trên Google Cloud Console với Authorized redirect URI `https://<API_DOMAIN>/api/v1/auth/oauth2/google/callback`, đặt `MELOO_GOOGLE_OAUTH_ENABLED=true`, `MELOO_GOOGLE_CLIENT_ID`, `MELOO_GOOGLE_CLIENT_SECRET`, `MELOO_SPA_ORIGIN=https://<domain-frontend>`. Lưu ý bootstrap `ADMIN` qua `MELOO_ADMIN_EMAILS` yêu cầu đăng nhập bằng tài khoản **Google** có email đã xác minh (`emailVerified = true`; Facebook Login không kích hoạt bootstrap admin).
+3. **Đăng nhập GHCR & khởi động dịch vụ lần đầu:**
+   Package `ghcr.io/thaidevv/meloo-backend` hiện ở chế độ private (kéo ẩn danh trả HTTP `401`). Chọn một trong hai cách trên EC2 mới:
+   - **Cách A (khởi chạy thủ công trên EC2):** Đăng nhập GHCR bằng token có quyền `read:packages` (đối chiếu [`aws-setup.md`](../runbooks/aws-setup.md)) rồi khởi chạy Compose:
+     ```bash
+     echo "$GHCR_TOKEN" | docker login ghcr.io -u <github-user> --password-stdin
+     cd /opt/meloo
+     docker compose up -d
+     docker compose ps
+     ```
+   - **Cách B (để CD triển khai lần đầu):** Khởi động riêng Caddy trước (`docker compose up -d --no-deps caddy`) để kiểm chứng SSL, sau đó chạy workflow **Deploy Backend** trên GitHub Actions — workflow tự đăng nhập GHCR bằng `GITHUB_TOKEN`, đồng bộ `docker-compose.yml` + `deploy-ec2.sh` và khởi động `backend`.
+4. **Nạp kho nhạc Production một lần (sau khi Flyway chạy đủ toàn bộ migration `V1`–`V14`):**
+   Đứng tại `/opt/meloo`, dùng `docker compose run --rm --no-deps backend` với hai cờ seed và `--server.port=0` để dùng đúng `BACKEND_IMAGE`, mạng Docker và biến môi trường của service `backend`:
    ```bash
    cd /opt/meloo
-   docker compose up -d
-   docker compose ps
-   ```
-4. **Nạp kho nhạc Production một lần (sau khi Flyway chạy xong V1–V10):**
-   Theo [`docs/runbooks/catalog-seed.md`](../runbooks/catalog-seed.md), chạy container one-off trên cùng mạng Docker của Compose (`meloo-prod_meloo-internal` hoặc mạng tương ứng kiểm tra bằng `docker network ls`):
-   ```bash
-   docker run --rm \
-     --env-file /opt/meloo/.env \
-     ghcr.io/thaidevv/meloo-backend:latest \
+   docker compose run --rm --no-deps backend \
      --meloo.catalog.seed.enabled=true \
      --meloo.catalog.seed.exit-after-seed=true \
-     --spring.main.web-application-type=none
+     --server.port=0
    ```
+   > **Lưu ý kỹ thuật:** **Không** dùng `--spring.main.web-application-type=none` (lệnh cũ trong [`catalog-seed.md`](../runbooks/catalog-seed.md) bị lỗi `exit 1` vì `IdentityController` yêu cầu bean `HttpServletRequest` khi khởi động). Dùng `--server.port=0` cho phép Spring Boot khởi động web context tạm trên cổng ngẫu nhiên, chạy xong `CatalogSeedRunner` và thoát sạch `exit 0` mà không đụng cổng `8080` của container đang chạy. Nếu dùng `docker run` độc lập thay cho `docker compose run`, phải chỉ định đầy đủ `--network`, `--env-file /opt/meloo/.env`, đúng tag `${BACKEND_IMAGE}` và `--server.port=0`.
 
 ### 4.3 Triển khai tự động (CD) & Rollback qua GitHub Actions
 
-Workflow `.github/workflows/deploy-backend.yml` tự kích hoạt khi push lên nhánh `main` (nếu có thay đổi trong `backend/**`, `contracts/**`, `infra/**`, `.github/workflows/deploy-*.yml`), khi gắn tag `v*`, hoặc chạy thủ công qua `workflow_dispatch`:
+Workflow `.github/workflows/deploy-backend.yml` tự kích hoạt khi push lên nhánh `main` (nếu có thay đổi trong `backend/**`, `contracts/**`, `infra/**`, `.github/workflows/deploy-*.yml`), khi gắn tag `v*`, hoặc chạy thủ công qua `workflow_dispatch` (nếu chạy thủ công từ nhánh khác `main` bắt buộc đặt đầu vào `force_deploy=true`):
 1. **Build & Push (`build-and-push`):** Build Docker image multi-stage từ `backend/Dockerfile` và đẩy lên GHCR với tag `sha-<7 ký tự>` (và `latest` trên `main`, hoặc tag `v*`).
-2. **Mở SSH tạm cho runner (`allow-ssh`):** Lấy IP public của GitHub runner, mở tạm TCP 22 trong `EC2_SECURITY_GROUP_ID` và **luôn thu hồi** ở bước `Revoke temporary SSH ingress` (`if: always()`).
-3. **Đồng bộ & chạy `infra/compose/deploy-ec2.sh`:** Copy `infra/compose/docker-compose.prod.yml` và `deploy-ec2.sh` lên `/opt/meloo/`, lưu `PREV_IMAGE`, cập nhật `BACKEND_IMAGE` trong `.env`, kéo image mới, khởi động lại `backend`, và thăm dò `/actuator/health` tối đa **150 giây** (30 lần × 5 giây). Nếu bất kỳ bước nào thất bại, script **tự động rollback** `.env` và container về `PREV_IMAGE` rồi báo đỏ workflow.
+2. **Mở SSH tạm cho runner (`allow-ssh`):** Lấy IP public của GitHub runner, mở tạm TCP `22` trong `EC2_SECURITY_GROUP_ID`, và chạy bước dọn dẹp `Revoke temporary SSH ingress` với điều kiện `if: always() && steps.allow-ssh.outputs.cleanup == 'true'` (nếu gọi AWS API thu hồi gặp lỗi, người vận hành kiểm tra và xóa thủ công rule dư trong `meloo-ec2-sg`).
+3. **Đồng bộ & chạy `infra/compose/deploy-ec2.sh`:** Copy `infra/compose/docker-compose.prod.yml` (ghi đè `/opt/meloo/docker-compose.yml`, không chạm `docker-compose.override.yml`) và `deploy-ec2.sh` lên `/opt/meloo/`, lưu `PREV_IMAGE`, cập nhật `BACKEND_IMAGE` trong `.env`, kéo image mới, khởi động lại `backend`, và thăm dò `/actuator/health` tối đa **150 giây** (30 lần × 5 giây).
+   - **Phạm vi rollback của `deploy-ec2.sh`:** Lỗi ở bước `docker compose pull` chỉ hoàn tác `BACKEND_IMAGE` trong `.env`; lỗi ở `docker compose up -d backend` hoặc quá hạn health check 150 giây sẽ hoàn tác `.env`, kéo và khởi động lại `PREV_IMAGE` rồi thoát lỗi (`exit 1`). Lệnh cuối `docker compose up -d --remove-orphans` chỉ chạy sau khi health check đã xanh (nằm ngoài nhánh rollback).
 
 ---
 
 ## 5. Triển khai Frontend lên Vercel
 
-1. **Kết nối dự án trên Vercel:** Import repository GitHub của Meloo và đặt **Root Directory** = **`frontend`** (để Vercel đọc `frontend/vercel.json` và `frontend/package.json`).
+1. **Kết nối dự án trên Vercel:** Import repository GitHub của Meloo và đặt **Root Directory** = **`frontend`** (để Vercel đọc `frontend/vercel.json` và `frontend/package.json`). Giữ bật tùy chọn **Include source files outside of the Root Directory** (Vercel bật mặc định cho dự án mới, xem [Vercel Monorepos FAQ](https://vercel.com/docs/monorepos/monorepo-faq#can-i-share-source-files-between-projects-are-shared-packages-supported)) vì mã preview mock import dữ liệu mẫu từ `../contracts/examples/**`.
 2. **Cơ chế Build & Routing (`frontend/vercel.json`):**
    - Framework preset: `vite`.
    - `buildCommand`:
@@ -306,7 +328,7 @@ Workflow `.github/workflows/deploy-backend.yml` tự kích hoạt khi push lên 
 | **Đóng kín cổng 8080** | `curl -m 3 http://<ELASTIC_IP>:8080/actuator/health` | `Connection refused` hoặc timeout |
 | **Chống giả mạo IP (`MEL-127`)** | Chạy vòng 6 request `POST /api/v1/auth/guest` với header `X-Forwarded-For` giả khác nhau (chi tiết mục 4.1 [`aws-setup.md`](../runbooks/aws-setup.md)) | 5 lần đầu `201`, lần 6 trả `429 Too Many Requests` |
 | **Quyền file `.env`** | Trên EC2: `stat -c "%a" /opt/meloo/.env` | Đúng `600` |
-| **Google OAuth redirect** | `curl -sS -D - -o /dev/null 'https://<API_DOMAIN>/api/v1/auth/oauth2/google?mode=login&returnTo=%2Fquick-match'` | HTTP `302` sang `accounts.google.com` với đúng `redirect_uri` |
+| **Google OAuth redirect** *(khi đã bật `MELOO_GOOGLE_OAUTH_ENABLED=true`)* | `curl -sS -D - -o /dev/null 'https://<API_DOMAIN>/api/v1/auth/oauth2/google?mode=login&returnTo=%2Fquick-match'` | HTTP `302` sang `accounts.google.com` với đúng `redirect_uri` *(mặc định khi tắt Google OAuth trả HTTP `501` theo [`infra/compose/README.md`](../../infra/compose/README.md))* |
 
 ### 6.2 Giám sát, Sao lưu & Dọn dẹp tài nguyên
 
@@ -317,7 +339,7 @@ Workflow `.github/workflows/deploy-backend.yml` tự kích hoạt khi push lên 
 - **Sao lưu & Khôi phục RDS ([`docs/runbooks/backup-restore.md`](../runbooks/backup-restore.md)):**
   - Automated backups **7 ngày**, khung giờ `18:00–18:30 UTC` (`01:00–01:30` giờ Việt Nam).
   - Mục tiêu khôi phục (`NFR-15`): **RTO ≤ 60 phút**, **RPO ≤ 24 giờ** (diễn tập restore trên instance riêng `meloo-restore-drill-<date>`, không ghi đè DB gốc).
-- **Dọn dẹp tài nguyên khi kết thúc môn học:** Theo mục 6 [`docs/runbooks/aws-setup.md`](../runbooks/aws-setup.md), xóa theo thứ tự: RDS instance → Terminate EC2 → **Release Elastic IP** (tránh phí EIP rảnh `$0.005/h`) → Security Groups (`meloo-rds-sg` trước rồi `meloo-ec2-sg`) → AWS Budget.
+- **Dọn dẹp tài nguyên khi kết thúc môn học:** Theo mục 6 [`docs/runbooks/aws-setup.md`](../runbooks/aws-setup.md), xóa theo thứ tự: RDS instance → Terminate EC2 → **Release Elastic IP** (tránh tiếp tục bị tính phí IPv4 công khai `$0.005/giờ` sau khi hủy máy chủ) → Security Groups (`meloo-rds-sg` trước rồi `meloo-ec2-sg`) → AWS Budget.
 
 ---
 
@@ -328,6 +350,6 @@ Workflow `.github/workflows/deploy-backend.yml` tự kích hoạt khi push lên 
 2. **Vì sao `MELOO_JWT_SECRET` và `MELOO_AUDIO_HMAC_SECRET` bắt buộc phải là hai chuỗi bí mật khác nhau?**
    Tách biệt khóa giúp giới hạn phạm vi ảnh hưởng (key isolation): khóa JWT dùng cho phiên xác thực người dùng, còn khóa Audio HMAC dùng ký token mờ ngắn hạn (2 phút) bảo vệ đường dẫn đoạn preview nhạc. Lộ hoặc xoay vòng một khóa không làm ảnh hưởng khóa còn lại (`MEL-135`).
 3. **Chuyện gì xảy ra nếu lần deploy backend mới lên EC2 bị lỗi khởi động hoặc hỏng kết nối DB?**
-   Script `infra/compose/deploy-ec2.sh` lưu sẵn tag image trước đó (`PREV_IMAGE`), thăm dò `/actuator/health` tối đa 150 giây (30 × 5s). Nếu quá hạn không đạt trạng thái `healthy`/`UP`, script tự động ghi lại `PREV_IMAGE` vào `.env`, kéo và khởi động lại phiên bản cũ ổn định rồi trả mã thoát lỗi để GitHub Actions báo đỏ.
+   Script `infra/compose/deploy-ec2.sh` lưu sẵn tag image trước đó (`PREV_IMAGE`). Nếu `docker compose pull` lỗi, script hoàn tác `BACKEND_IMAGE` trong `.env`. Nếu `docker compose up -d backend` lỗi hoặc `/actuator/health` không đạt `healthy`/`UP` trong 150 giây (30 × 5 giây), script tự động ghi lại `PREV_IMAGE` vào `.env`, kéo và khởi động lại bản cũ ổn định rồi trả mã thoát lỗi để GitHub Actions báo đỏ.
 4. **Vì sao `frontend/vercel.json` phân nhánh `buildCommand` giữa `preview` và `production`?**
    Để mỗi Pull Request có một bản Vercel Preview chạy độc lập với MSW (`VITE_API_MOCK=true VITE_PREVIEW=true`), giúp review giao diện ngay mà không phụ thuộc vào backend production hay dữ liệu thật; còn nhánh `main` build sạch cho production kết nối thẳng tới backend AWS.

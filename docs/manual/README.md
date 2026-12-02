@@ -1,6 +1,6 @@
 # Bộ tài liệu Hướng dẫn sử dụng & Triển khai Meloo
 
-> **Ticket:** `MEL-100` (`DOC-07`) · **Đối chiếu mã nguồn:** nhánh `main` (commit `e484b29`, gồm cập nhật điều hướng `MEL-97` PR `#139`, `#140` và quy tắc nghiệp vụ `BR-01` → `BR-29` bản cập nhật 14/11/2026)
+> **Ticket:** `MEL-100` (`DOC-07`) · **Đối chiếu mã nguồn:** nhánh `main` (commit `1081c2e`, gồm cập nhật điều hướng `MEL-97` PR `#139`, `#140`, `#141`, `#142`, báo cáo kiểm thử `MEL-99` PR `#143` và quy tắc nghiệp vụ `BR-01` → `BR-29` bản cập nhật 14/11/2026)
 >
 > **Thuật ngữ chuẩn:** thống nhất theo [`docs/srs/03-glossary.md`](../srs/03-glossary.md) và [`docs/srs/02-business-rules.md`](../srs/02-business-rules.md).
 

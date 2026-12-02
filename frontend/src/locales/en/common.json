@@ -11,6 +11,11 @@
     "switchToLight": "Switch to light theme",
     "switchToDark": "Switch to dark theme"
   },
+  "nav": {
+    "label": "Main navigation",
+    "rooms": "Rooms",
+    "leaderboard": "Leaderboard"
+  },
   "footer": {
     "label": "Legal links",
     "copyright": "© {{year}} Meloo. A course project.",

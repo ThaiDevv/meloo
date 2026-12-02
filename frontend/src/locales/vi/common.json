@@ -11,6 +11,11 @@
     "switchToLight": "Chuyển sang giao diện sáng",
     "switchToDark": "Chuyển sang giao diện tối"
   },
+  "nav": {
+    "label": "Điều hướng chính",
+    "rooms": "Phòng",
+    "leaderboard": "Bảng xếp hạng"
+  },
   "footer": {
     "label": "Liên kết pháp lý",
     "copyright": "© {{year}} Meloo. Đồ án môn học.",

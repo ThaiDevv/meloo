@@ -28,6 +28,16 @@ describe('AppLayout', () => {
     ).toBeInTheDocument()
   })
 
+  it('links to the public rooms and the leaderboard from the main navigation', () => {
+    renderLayout()
+    const nav = screen.getByRole('navigation', { name: 'Điều hướng chính' })
+    expect(within(nav).getByRole('link', { name: 'Phòng' })).toHaveAttribute('href', '/rooms')
+    expect(within(nav).getByRole('link', { name: 'Bảng xếp hạng' })).toHaveAttribute(
+      'href',
+      '/leaderboard',
+    )
+  })
+
   it('has a footer linking to the privacy policy and the terms', () => {
     renderLayout()
     const footer = screen.getByRole('contentinfo')
@@ -58,6 +68,10 @@ describe('AppLayout', () => {
     await userEvent.tab() // skip link
     await userEvent.tab() // logo
     expect(screen.getByRole('link', { name: 'Meloo' })).toHaveFocus()
+    await userEvent.tab() // rooms
+    expect(screen.getByRole('link', { name: 'Phòng' })).toHaveFocus()
+    await userEvent.tab() // leaderboard
+    expect(screen.getByRole('link', { name: 'Bảng xếp hạng' })).toHaveFocus()
     await userEvent.tab() // VI
     await userEvent.tab() // EN
     await userEvent.tab() // theme toggle

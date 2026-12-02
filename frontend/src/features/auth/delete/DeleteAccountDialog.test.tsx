@@ -410,7 +410,7 @@ describe('DeleteAccountDialog', () => {
     await waitFor(() => {
       expect(lastToast()).toMatchObject({
         title:
-          'Tài khoản bạn đã xác nhận xóa đã được xóa. Phiên đăng nhập hiện tại là tài khoản khác và không bị ảnh hưởng.',
+          'Tài khoản bạn đã xác nhận xóa đã được xóa. Phiên hiện tại thuộc tài khoản khác nên được giữ nguyên; nếu sau đó bị đăng xuất, hãy đăng nhập lại.',
       })
     })
     expect(sentWith).toEqual(['Bearer mock-registered-token'])

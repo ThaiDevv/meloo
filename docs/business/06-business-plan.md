@@ -1,6 +1,6 @@
 # BIZ-08 · Kế hoạch khởi nghiệp dựa trên sản phẩm Meloo
 
-> Ticket: MEL-95 · Trạng thái: **bản nháp chờ Thái duyệt (02/12/2026)** · Tác giả: Claude · Reviewer: Antigravity
+> Ticket: MEL-95 · Trạng thái: **Thái đã chốt các giả định và mức giá theo đề xuất (02/12/2026); còn chờ số liệu khảo sát và beta thật** · Tác giả: Claude · Reviewer: Antigravity
 >
 > Chuẩn đầu ra: CLO2 (lập kế hoạch khởi nghiệp dựa trên sản phẩm)
 > Kế thừa: `docs/business/01-problem.md` (BIZ-02), `02-competitors.md` (BIZ-04/09), `03-survey.md` (BIZ-05), `04-beta-feedback.md` (BIZ-06); `docs/architecture/adr/ADR-003-music-provider.md`, `ADR-006-ha-tang.md`; `docs/legal/music-preview-licensing.md` (LEG-02); `docs/srs/01-srs.md`; `docs/process/01-project-plan.md`; `docs/runbooks/aws-setup.md`; `infra/`.
@@ -17,11 +17,11 @@
 | Số liệu có nguồn thật | Bảng đối thủ và giá (`02-competitors.md`); thị trường (`01-problem.md` [S1]–[S3]); đo tải local (`docs/test/03-load-test.md`); bảng giá hạ tầng (mục 5.2). | Dẫn đúng nguồn, ghi ngày. |
 
 **Nhãn:**
-- `[CHỜ THÁI CHỐT]`: mức giá hoặc giả định đề xuất, Thái (PO) quyết. Mọi giả định đều ghi "Giả định ước tính".
+- `[Thái chốt 02/12/2026]`: mức giá hoặc giả định Thái (PO) đã chốt theo đề xuất trong tài liệu. Chốt là quyết định lập kế hoạch, không phải số liệu đã kiểm chứng; mọi giả định vẫn ghi "Giả định ước tính" và phải đối chiếu lại khi có số liệu thật.
 - `[CHỜ ĐIỀN SỐ LIỆU BETA CÔNG KHAI]`: KPI beta công khai lấy từ dashboard admin (BE-ADM-01, MEL-71), do Thái điền.
 - `[CẦN SỐ LIỆU: …]`: số liệu chưa có ở nơi khác trong repo (theo quy ước `meloo-docs`).
 
-**Quy ước tiền tệ.** Giả định ước tính — tỷ giá 1 USD = 26.000 đ (không có nguồn trong repo) `[CHỜ THÁI CHỐT]`.
+**Quy ước tiền tệ.** Giả định ước tính — tỷ giá 1 USD = 26.000 đ (không có nguồn trong repo) `[Thái chốt 02/12/2026]`.
 
 **Phạm vi thương mại.** Meloo hiện là đồ án học thuật phi thương mại, miễn phí. Kế hoạch này mô tả **giai đoạn sau v1.0.0** và mọi nguồn thu chỉ bắt đầu sau khi vượt cổng cấp phép nhạc (mục 6.1).
 
@@ -48,7 +48,7 @@ Giá trị cốt lõi và điểm khác biệt lấy nguyên từ BIZ-02 mục 6
 | **2. Đề xuất giá trị** | Một link là chơi, không cài app, không bắt buộc tài khoản (BR-11, BR-20); nhạc Việt và tiếng Việt; luật nghe mở dần; thi đấu công bằng, chat chữ có chặn lộ đáp án (BR-16). | `01-problem.md` mục 6; `02-competitors.md` mục 4. Chưa có bằng chứng người dùng thật cho sức hút — xem mục 3.3. |
 | **3. Kênh** | Link mời trong nhóm chat (Messenger, Zalo, Discord); nút chia sẻ kết quả thử thách ngày (BR-25); cộng đồng sinh viên và nhóm nghe nhạc trên Facebook; trường học, CLB (kênh B2B); PWA cài lên màn hình chính. | Kênh phát khảo sát: `03-survey.md` mục 1.2. PWA: MEL-90 đã merge. Hiệu quả từng kênh `[CHỜ ĐIỀN SỐ LIỆU BETA CÔNG KHAI]`. |
 | **4. Quan hệ khách hàng** | Tự phục vụ hoàn toàn; vòng lặp xã hội (rủ bạn, bảng xếp hạng, huy hiệu BR-26); hỗ trợ qua kênh cộng đồng; B2B có hỗ trợ trực tiếp. | Thiết kế sản phẩm (SRS FR-13…FR-15). |
-| **5. Dòng doanh thu** | Premium cá nhân; gói Host (lớp học, team building, streamer); bài hát tài trợ; quảng cáo nhẹ giữa các trận (phụ). Chi tiết và mức giá đề xuất ở mục 4. | Phase 2: MEL-105, 106, 107, 108. Mức giá `[CHỜ THÁI CHỐT]`. |
+| **5. Dòng doanh thu** | Premium cá nhân; gói Host (lớp học, team building, streamer); bài hát tài trợ; quảng cáo nhẹ giữa các trận (phụ). Chi tiết và mức giá đề xuất ở mục 4. | Phase 2: MEL-105, 106, 107, 108. Mức giá `[Thái chốt 02/12/2026]`. |
 | **6. Nguồn lực chính** | Mã nguồn Meloo (backend Spring Boot, frontend React); nguồn preview nhạc có giấy phép; hạ tầng EC2 + RDS + Vercel; kho bộ đề tuyển chọn; dữ liệu người chơi (tuân thủ `privacy-and-terms.md`). | ADR-003, ADR-006. |
 | **7. Hoạt động chính** | Phát triển và vận hành sản phẩm; tuyển chọn bộ đề nhạc Việt; kiểm duyệt chat và kho nhạc (admin: MEL-89); xin cấp phép nhạc; bán hàng B2B và tài trợ. | Dashboard và kiểm duyệt đã có (MEL-71, MEL-89). |
 | **8. Đối tác chính** | Nhà cung cấp preview nhạc (Deezer hiện tại; Jamendo dự phòng — LEG-02); nghệ sĩ độc lập Việt Nam (P2-04); trường học, CLB, doanh nghiệp (Host); nhãn đĩa (tài trợ); Vercel, AWS, Cloudflare. | LEG-02 mục 5–6; ADR-003. Đối tác chưa ký kết: `[CẦN SỐ LIỆU]`. |
@@ -113,7 +113,7 @@ Bảng KPI beta công khai (mục tiêu lấy từ `01-problem.md` mục 7; đ�
 | Nhóm học tập, hội nhóm nghe nhạc | Thu hút người dùng đầu tiên | Số người đến từ mỗi kênh | Kênh đã dùng cho khảo sát: `03-survey.md` mục 1.2 |
 | Trường học, CLB, doanh nghiệp | Bán gói Host | Số lớp/đơn vị dùng thử | Phase 2 (MEL-107). `[CẦN SỐ LIỆU]` |
 
-Giả định ước tính — chi phí thu hút khách hàng (CAC) bằng 0 trong giai đoạn đầu vì tăng trưởng dựa vào chia sẻ tự nhiên; không có số liệu hỗ trợ `[CHỜ THÁI CHỐT]`.
+Giả định ước tính — chi phí thu hút khách hàng (CAC) bằng 0 trong giai đoạn đầu vì tăng trưởng dựa vào chia sẻ tự nhiên; không có số liệu hỗ trợ `[Thái chốt 02/12/2026]`.
 
 ---
 
@@ -133,23 +133,23 @@ Giả định ước tính — chi phí thu hút khách hàng (CAC) bằng 0 tro
 
 ### 4.2. Mô hình doanh thu đề xuất
 
-Mọi mức giá dưới đây là **Giả định ước tính — `[CHỜ THÁI CHỐT]`**. Chúng chưa được kiểm chứng bằng số liệu K11 (khảo sát chưa có số liệu, mục 3.3).
+Mọi mức giá dưới đây là **Giả định ước tính — `[Thái chốt 02/12/2026]`**. Chúng chưa được kiểm chứng bằng số liệu K11 (khảo sát chưa có số liệu, mục 3.3).
 
 | Nguồn thu | Đối tượng | Nội dung gói | Giá đề xuất | Cơ sở và đối chiếu |
 |---|---|---|---|---|
 | **Freemium (miễn phí)** | Mọi người chơi | Toàn bộ lõi chơi: phòng 2–5 người, thử thách ngày, xếp hạng, bộ đề tuyển chọn | 0 đ | Phòng 2–5 người nằm gọn trong mức miễn phí, như bài học "bản miễn phí phải đủ cho một nhóm bạn" ở `02-competitors.md` mục 6. |
 | **Premium cá nhân** (P2-01, MEL-105) | Fan âm nhạc, nhóm bạn | Phòng tới 10 người (ý tưởng ở `02-competitors.md` mục 6), tùy biến giao diện/avatar, thống kê cá nhân | **29.000 đ/tháng** hoặc 249.000 đ/năm | Mức 29.000 đ lấy từ ví dụ "~29.000 đ/tháng" ở `03-survey.md` mục 6 (câu 2) và bậc "19.000–29.000 đ" ở K11 — đây là bậc đưa vào biểu mẫu, **chưa phải kết quả khảo sát**. Quy đổi 29.000 đ ≈ 1,12 USD, thấp hơn rõ so với Kahoot!+ Gold (12,99–24,99 USD/tháng) và SongPop Plus (9,99 USD). Giá năm 249.000 đ là giả định giảm khoảng 28% so với 12 × 29.000 = 348.000 đ. |
 | **Gói Host** (P2-03, MEL-107) | Giáo viên, lớp trưởng, HR, streamer | Chế độ Host chiếu màn hình lớn, phòng trên 5 người, bộ đề theo chủ đề, bộ đề tự tạo | **149.000 đ/tháng** (gói theo đơn vị/lớp) | Giả định: bằng khoảng 44% Kahoot!+ Gold khi trả theo năm (149.000/26.000 ≈ 5,73 USD so với 12,99 USD) và khoảng 23% mức 24,99 USD/tháng. Điều kiện: H4 đạt ngưỡng (mục 3.1). |
-| **Bài hát tài trợ** (P2-04, MEL-108) | Nghệ sĩ, nhãn đĩa | Bài mới được đưa vào bộ đề nổi bật, hiện attribution và link nghe đầy đủ sau mỗi vòng (BR-29) | **2.000.000 đ/chiến dịch** (thời lượng cố định) | Giả định thuần túy, không có đối chiếu trong repo `[CHỜ THÁI CHỐT]`. Cần số liệu lượt nghe thực tế từ beta trước khi báo giá. |
+| **Bài hát tài trợ** (P2-04, MEL-108) | Nghệ sĩ, nhãn đĩa | Bài mới được đưa vào bộ đề nổi bật, hiện attribution và link nghe đầy đủ sau mỗi vòng (BR-29) | **2.000.000 đ/chiến dịch** (thời lượng cố định) | Giả định thuần túy, không có đối chiếu trong repo `[Thái chốt 02/12/2026]`. Cần số liệu lượt nghe thực tế từ beta trước khi báo giá. |
 | **Quảng cáo nhẹ** (P2-02, MEL-106) | Thương hiệu | Quảng cáo giữa các trận, không chen vào vòng chơi | Chưa đặt giá; bỏ khỏi mô hình hòa vốn | Cần kiểm tra điều khoản nguồn nhạc: Jamendo yêu cầu xin phép lại khi có quảng cáo hoặc thu phí (LEG-02 mục 5.1). |
 
-**Phí cổng thanh toán.** Giả định ước tính — 3% doanh thu `[CHỜ THÁI CHỐT]` (không có nguồn trong repo; Thái cần đối chiếu biểu phí của cổng thanh toán đã chọn). Thanh toán tiền thật hiện nằm ngoài phạm vi môn học (`01-project-plan.md`, mục Won't Have); mô hình Premium chỉ được giả lập cho đề án kinh doanh.
+**Phí cổng thanh toán.** Giả định ước tính — 3% doanh thu `[Thái chốt 02/12/2026]` (không có nguồn trong repo; Thái cần đối chiếu biểu phí của cổng thanh toán đã chọn). Thanh toán tiền thật hiện nằm ngoài phạm vi môn học (`01-project-plan.md`, mục Won't Have); mô hình Premium chỉ được giả lập cho đề án kinh doanh.
 
 ### 4.3. Kiểm chứng mức giá bằng số liệu sẵn sàng chi trả (WTP)
 
 K11 chia mức giá thành bốn bậc: 0 đ; 19.000–29.000 đ; 49.000–69.000 đ; trên 99.000 đ (`03-survey.md` mục 3.9). Khảo sát **chưa có số liệu**, nên chưa thể kết luận về giá. Quy tắc quyết định đặt trước để tránh chỉnh theo số liệu:
 
-| Điều kiện (đề xuất `[CHỜ THÁI CHỐT]`) | Quyết định |
+| Điều kiện (đề xuất `[Thái chốt 02/12/2026]`) | Quyết định |
 |---|---|
 | Tỷ lệ chọn từ bậc 19.000 đ trở lên (không phải bậc 0 đ) dưới 10% | Giảm kỳ vọng Premium; tăng trọng số gói Host và tài trợ |
 | 10% đến dưới 25% | Giữ giá Premium 29.000 đ như đề xuất |
@@ -176,28 +176,28 @@ Theo `infra/README.md`, ADR-006 và `docs/runbooks/aws-setup.md`:
 | Tên miền | `meloo.id.vn` (API ở `api.meloo.id.vn`, theo `infra/monitoring/README.md`) |
 | Nhạc | Preview Deezer qua proxy trên backend; **không có TURN/WebRTC** vì voice chat đã hủy ngày 14/11/2026 (PR #116, `01-srs.md` FR-12) |
 
-Năng lực đã cam kết: 20 phòng × 5 người đồng thời trên 1 EC2 (NFR-03). Kết quả đo ngày 02/12/2026 chỉ có trên máy local (đạt 20 phòng, 0 lỗi); **cột EC2 còn "Chưa đo"** (`docs/test/03-load-test.md`). Vì vậy mọi tính toán dưới đây giả định 1 EC2 là đủ cho khoảng 100 người chơi đồng thời, chưa được đo thực tế `[CHỜ THÁI CHỐT]`.
+Năng lực đã cam kết: 20 phòng × 5 người đồng thời trên 1 EC2 (NFR-03). Kết quả đo ngày 02/12/2026 chỉ có trên máy local (đạt 20 phòng, 0 lỗi); **cột EC2 còn "Chưa đo"** (`docs/test/03-load-test.md`). Vì vậy mọi tính toán dưới đây giả định 1 EC2 là đủ cho khoảng 100 người chơi đồng thời, chưa được đo thực tế `[Thái chốt 02/12/2026]`.
 
 ### 5.2. Chi phí cố định hằng tháng khi hết free tier
 
-Chi phí 0 đ hiện nay dựa vào AWS Free Tier 12 tháng đầu (`aws-setup.md` mục 2) và Vercel Hobby (giả định hiện dùng gói Hobby, repo chưa ghi rõ `[CHỜ THÁI CHỐT]`). Khi hết free tier **và** khi bắt đầu thu tiền, các khoản sau phát sinh:
+Chi phí 0 đ hiện nay dựa vào AWS Free Tier 12 tháng đầu (`aws-setup.md` mục 2) và Vercel Hobby (giả định hiện dùng gói Hobby, repo chưa ghi rõ `[Thái chốt 02/12/2026]`). Khi hết free tier **và** khi bắt đầu thu tiền, các khoản sau phát sinh:
 
 | # | Khoản | Cách tính | USD/tháng | Nguồn và ngày | Trạng thái |
 |---|---|---|---|---|---|
-| 1 | EC2 `t3.micro` | 0,0132 USD/giờ × 730 giờ | 9,64 | Giá on-demand Singapore từ tổng hợp bên thứ ba [DoiT](https://www.doit.com/compute/spot/ap-southeast-1/t3.micro), [aws-pricing.com](https://aws-pricing.com/t3.micro.html), tra 02/12/2026; trang chính thức của AWS không hiện giá riêng cho Singapore | Giả định ước tính — kiểm lại bằng AWS Pricing Calculator `[CHỜ THÁI CHỐT]` |
-| 2 | RDS `db.t4g.micro` (PostgreSQL) | 0,016 USD/giờ × 730 giờ | 11,68 | Bảng tổng hợp [Aiven](https://aiven.io/tools/instances/db.t4g.micro) và [Bytebase](https://www.bytebase.com/dbcost/rds/instance/db.t4g.micro/), tra 02/12/2026; không nêu rõ vùng, có thể khác giá Singapore | Giả định ước tính `[CHỜ THÁI CHỐT]` |
-| 3 | Lưu trữ RDS 20 GB | 20 GB × 0,12 USD/GB-tháng | 2,40 | Không có bảng giá chính thức trong kết quả tra cứu; một người dùng AWS re:Post nêu khoảng 0,09 USD cho gp3 ở Singapore ([re:Post](https://www.repost.aws/questions/QUEy6VZlhBRDSG0f5ppIpasw/charged-for-aws-free-tier-when-using-rds-and-s3)) | Giả định ước tính (làm tròn thận trọng lên) `[CHỜ THÁI CHỐT]` |
-| 4 | EBS gp3 25 GB | 25 GB × 0,10 USD/GB-tháng | 2,50 | Không có nguồn chính thức trong tra cứu | Giả định ước tính `[CHỜ THÁI CHỐT]` |
-| 5 | IPv4 công khai (Elastic IP) | 0,005 USD/giờ × 730 giờ | 3,65 | Mức 0,005 USD/giờ lấy từ `aws-setup.md` mục 2 (ghi cho trường hợp IP không dùng). Runbook ghi "miễn phí khi instance chạy"; nếu AWS đang tính phí mọi IPv4 công khai thì dòng này phát sinh. Chưa đối chiếu được với bảng giá AWS | Giả định thận trọng: có tính phí `[CHỜ THÁI CHỐT]` |
+| 1 | EC2 `t3.micro` | 0,0132 USD/giờ × 730 giờ | 9,64 | Giá on-demand Singapore từ tổng hợp bên thứ ba [DoiT](https://www.doit.com/compute/spot/ap-southeast-1/t3.micro), [aws-pricing.com](https://aws-pricing.com/t3.micro.html), tra 02/12/2026; trang chính thức của AWS không hiện giá riêng cho Singapore | Giả định ước tính — kiểm lại bằng AWS Pricing Calculator `[Thái chốt 02/12/2026]` |
+| 2 | RDS `db.t4g.micro` (PostgreSQL) | 0,016 USD/giờ × 730 giờ | 11,68 | Bảng tổng hợp [Aiven](https://aiven.io/tools/instances/db.t4g.micro) và [Bytebase](https://www.bytebase.com/dbcost/rds/instance/db.t4g.micro/), tra 02/12/2026; không nêu rõ vùng, có thể khác giá Singapore | Giả định ước tính `[Thái chốt 02/12/2026]` |
+| 3 | Lưu trữ RDS 20 GB | 20 GB × 0,12 USD/GB-tháng | 2,40 | Không có bảng giá chính thức trong kết quả tra cứu; một người dùng AWS re:Post nêu khoảng 0,09 USD cho gp3 ở Singapore ([re:Post](https://www.repost.aws/questions/QUEy6VZlhBRDSG0f5ppIpasw/charged-for-aws-free-tier-when-using-rds-and-s3)) | Giả định ước tính (làm tròn thận trọng lên) `[Thái chốt 02/12/2026]` |
+| 4 | EBS gp3 25 GB | 25 GB × 0,10 USD/GB-tháng | 2,50 | Không có nguồn chính thức trong tra cứu | Giả định ước tính `[Thái chốt 02/12/2026]` |
+| 5 | IPv4 công khai (Elastic IP) | 0,005 USD/giờ × 730 giờ | 3,65 | Mức 0,005 USD/giờ lấy từ `aws-setup.md` mục 2 (ghi cho trường hợp IP không dùng). Runbook ghi "miễn phí khi instance chạy"; nếu AWS đang tính phí mọi IPv4 công khai thì dòng này phát sinh. Chưa đối chiếu được với bảng giá AWS | Giả định thận trọng: có tính phí `[Thái chốt 02/12/2026]` |
 | 6 | Vercel Pro | 20 USD/tháng (1 ghế triển khai) | 20,00 | [Vercel Pricing](https://vercel.com/pricing), [Pro plan docs](https://vercel.com/docs/plans/pro-plan), tra 02/12/2026: Hobby giới hạn dùng cá nhân phi thương mại; Pro 20 USD/tháng kèm 20 USD credit sử dụng | Bắt buộc khi thu tiền (Hobby chỉ cho phi thương mại) |
-| 7 | Tên miền `meloo.id.vn` | Phí duy trì 50.000 đ/năm ÷ 12 ≈ 4.167 đ/tháng ≈ 0,16 USD | 0,16 | Phí duy trì id.vn 50.000 đ/năm theo Thông tư 10/2025/TT-BTC (tổng hợp ở [Thư viện Pháp luật](https://thuvienphapluat.vn/hoi-dap-phap-luat/tu-0352025-phi-duy-tri-su-dung-ten-mien-quoc-gia-vn-cao-nhat-la-40-trieu-dongnam-138045902.html)); có chính sách miễn giảm theo đối tượng, chưa xác nhận hiệu lực mới nhất | Giả định ước tính `[CHỜ THÁI CHỐT]`; kiểm lại VNNIC |
-| 8 | Cloudflare DNS, Sentry, UptimeRobot, Caddy/Let's Encrypt | Gói miễn phí | 0,00 | `aws-setup.md` mục 2; `infra/monitoring/README.md` | Giả định vẫn nằm trong gói miễn phí ở quy mô này `[CHỜ THÁI CHỐT]` |
+| 7 | Tên miền `meloo.id.vn` | Phí duy trì 50.000 đ/năm ÷ 12 ≈ 4.167 đ/tháng ≈ 0,16 USD | 0,16 | Phí duy trì id.vn 50.000 đ/năm theo Thông tư 10/2025/TT-BTC (tổng hợp ở [Thư viện Pháp luật](https://thuvienphapluat.vn/hoi-dap-phap-luat/tu-0352025-phi-duy-tri-su-dung-ten-mien-quoc-gia-vn-cao-nhat-la-40-trieu-dongnam-138045902.html)); có chính sách miễn giảm theo đối tượng, chưa xác nhận hiệu lực mới nhất | Giả định ước tính `[Thái chốt 02/12/2026]`; kiểm lại VNNIC |
+| 8 | Cloudflare DNS, Sentry, UptimeRobot, Caddy/Let's Encrypt | Gói miễn phí | 0,00 | `aws-setup.md` mục 2; `infra/monitoring/README.md` | Giả định vẫn nằm trong gói miễn phí ở quy mô này `[Thái chốt 02/12/2026]` |
 | | **Tổng cố định (F)** | 9,64 + 11,68 + 2,40 + 2,50 + 3,65 + 20,00 + 0,16 | **50,03** | | ≈ **1.301.000 đ/tháng** (tỷ giá 26.000 đ/USD) |
 
 **Chưa nằm trong F** (không có số liệu trong repo, nên không được bịa):
 - Cấp phép nhạc thương mại: `[CẦN SỐ LIỆU: báo giá cấp phép từ nhà cung cấp hoặc nhãn đĩa]`. Deezer không có đường cấp phép (LEG-02 mục 3.4).
 - Chi phí pháp lý, thành lập hộ kinh doanh/công ty, thuế, kế toán: `[CẦN SỐ LIỆU]`.
-- Nhân sự, marketing: giả định 0 vì Thái tự làm trong giai đoạn đầu `[CHỜ THÁI CHỐT]`.
+- Nhân sự, marketing: giả định 0 vì Thái tự làm trong giai đoạn đầu `[Thái chốt 02/12/2026]`.
 - Chi phí khi vượt ngưỡng 1 EC2 (Redis, nhiều instance — P2-06): `[CẦN SỐ LIỆU]`, xem mục 5.5.
 
 ### 5.3. Chi phí biến đổi
@@ -205,8 +205,8 @@ Chi phí 0 đ hiện nay dựa vào AWS Free Tier 12 tháng đầu (`aws-setup.m
 **Băng thông audio.** Backend phải proxy audio (ADR-003, "Chi phí"). Số byte ước lượng trong ADR-003: một người nghe đủ năm mức, nếu mỗi mức phát lại từ giây 0, nhận 67 giây ≈ 1,07 MB ở 128 kbps (Deezer). Đây là trường hợp thận trọng nhất.
 
 - Một người trong một trận 10 vòng: 10 × 1,07 MB = **10,7 MB**.
-- Giả định ước tính — mỗi người dùng hoạt động tháng (MAU) chơi **8 trận/tháng** `[CHỜ THÁI CHỐT]` → 85,6 MB ≈ 0,0836 GB.
-- Giả định ước tính — giá truyền dữ liệu ra 0,12 USD/GB `[CHỜ THÁI CHỐT]` (không có nguồn trong repo; cần kiểm tra bảng giá AWS và phần miễn phí hằng tháng).
+- Giả định ước tính — mỗi người dùng hoạt động tháng (MAU) chơi **8 trận/tháng** `[Thái chốt 02/12/2026]` → 85,6 MB ≈ 0,0836 GB.
+- Giả định ước tính — giá truyền dữ liệu ra 0,12 USD/GB `[Thái chốt 02/12/2026]` (không có nguồn trong repo; cần kiểm tra bảng giá AWS và phần miễn phí hằng tháng).
 - Chi phí biến đổi băng thông mỗi MAU: 0,0836 × 0,12 × 26.000 ≈ **261 đ/MAU/tháng**.
 
 **Phí cổng thanh toán:** 3% doanh thu (giả định ở mục 4.2).
@@ -244,7 +244,7 @@ Chi phí 0 đ hiện nay dựa vào AWS Free Tier 12 tháng đầu (`aws-setup.m
 | Cơ sở | 3% | 5 | 655,4 | ≈ 1.990 |
 | Lạc quan | 5% | 10 | 1.290,2 | ≈ 1.010 |
 
-Tất cả giá trị c và h là **Giả định ước tính — `[CHỜ THÁI CHỐT]`**, chưa có số liệu nào từ khảo sát hoặc beta hỗ trợ (mục 3.3). Mục đích bảng là cho thấy độ nhạy: kết quả thay đổi theo bậc 20–60 lần chỉ vì tỷ lệ chuyển đổi.
+Tất cả giá trị c và h là **Giả định ước tính — `[Thái chốt 02/12/2026]`**, chưa có số liệu nào từ khảo sát hoặc beta hỗ trợ (mục 3.3). Mục đích bảng là cho thấy độ nhạy: kết quả thay đổi theo bậc 20–60 lần chỉ vì tỷ lệ chuyển đổi.
 
 **Bài hát tài trợ:** một chiến dịch 2.000.000 đ × (1 − 3%) = 1.940.000 đ ròng, **lớn hơn cả F (1.301.000 đ)**. Nghĩa là một chiến dịch tài trợ mỗi tháng đã đủ bù chi phí hạ tầng ở mô hình này; nhưng đó chỉ đúng nếu bán được và nếu có nguồn nhạc cho phép (mục 7).
 
@@ -252,7 +252,7 @@ Tất cả giá trị c và h là **Giả định ước tính — `[CHỜ THÁI
 
 ### 5.5. Giới hạn của mô hình
 
-1. **Năng lực hạ tầng.** NFR-03 chỉ cam kết 20 phòng × 5 người (100 người đồng thời) trên 1 EC2 (`01-srs.md`), chưa đo trên EC2 (mục 5.1). Giả định ước tính — tỷ lệ người chơi đồng thời trên MAU là 3% `[CHỜ THÁI CHỐT]` (không có nguồn) thì 1 EC2 đỡ được khoảng 3.300 MAU. Kịch bản thận trọng (≈ 26.300 MAU) và Premium 1% (≈ 63.500 MAU) **vượt xa năng lực đó**; cần Redis và nhiều instance (P2-06, MEL-110) với chi phí chưa ước lượng, nên các điểm hòa vốn thận trọng ở trên là cận dưới.
+1. **Năng lực hạ tầng.** NFR-03 chỉ cam kết 20 phòng × 5 người (100 người đồng thời) trên 1 EC2 (`01-srs.md`), chưa đo trên EC2 (mục 5.1). Giả định ước tính — tỷ lệ người chơi đồng thời trên MAU là 3% `[Thái chốt 02/12/2026]` (không có nguồn) thì 1 EC2 đỡ được khoảng 3.300 MAU. Kịch bản thận trọng (≈ 26.300 MAU) và Premium 1% (≈ 63.500 MAU) **vượt xa năng lực đó**; cần Redis và nhiều instance (P2-06, MEL-110) với chi phí chưa ước lượng, nên các điểm hòa vốn thận trọng ở trên là cận dưới.
 2. Một instance là điểm lỗi duy nhất (ADR-006).
 3. Chưa kể thuế, lạm phát giá USD/VND, và biến động bảng giá nhà cung cấp.
 4. Chi phí của kịch bản chỉ áp dụng sau khi hết 12 tháng free tier AWS; trước đó hạ tầng ≈ 0 đ nhưng Vercel Hobby không dùng được cho mục đích thương mại.
@@ -261,7 +261,7 @@ Tất cả giá trị c và h là **Giả định ước tính — `[CHỜ THÁI
 
 ## 6. Lộ trình 6–12 tháng sau v1.0.0
 
-Mốc gốc: v1.0.0 nộp cùng đồ án ngày 02/12/2026 (`01-project-plan.md`, Sprint S6). T0 = ngày phát hành v1.0.0. Mọi mốc thời gian dưới đây là **đề xuất**, `[CHỜ THÁI CHỐT]`.
+Mốc gốc: v1.0.0 nộp cùng đồ án ngày 02/12/2026 (`01-project-plan.md`, Sprint S6). T0 = ngày phát hành v1.0.0. Mọi mốc thời gian dưới đây là **đề xuất**, `[Thái chốt 02/12/2026]`.
 
 ### 6.1. Cổng bắt buộc: nguồn nhạc cho mục đích thương mại
 
@@ -286,16 +286,16 @@ Voice chat (E08, MEL-8, MEL-80..83) **không** nằm trong lộ trình vì đã 
 | Giai đoạn | Sản phẩm | Tăng trưởng | Doanh thu | Điều kiện sang giai đoạn sau |
 |---|---|---|---|---|
 | **T0 → T+3 tháng** | Phát hành v1.0.0; sửa lỗi theo beta; đo tải trên EC2 (QA-03, MEL-93); chuẩn bị hồ sơ cấp phép nhạc | Điền số liệu khảo sát và beta công khai; xác định kênh có hiệu quả | 0 đ (vẫn phi thương mại) | Có số liệu H1–H4 thật; có quyết định nguồn nhạc thương mại |
-| **T+3 → T+6 tháng** | P2-04 (tài trợ), P2-03 (Host) bản đầu; nếu cần P2-06 | Thử gói Host với một số lớp/đơn vị; đàm phán một chiến dịch tài trợ thử nghiệm | Bắt đầu thu nhỏ lẻ nếu cổng cấp phép đã vượt; mục tiêu doanh thu `[CHỜ THÁI CHỐT]` | Có ít nhất một khách trả tiền thật và nguồn nhạc hợp pháp |
+| **T+3 → T+6 tháng** | P2-04 (tài trợ), P2-03 (Host) bản đầu; nếu cần P2-06 | Thử gói Host với một số lớp/đơn vị; đàm phán một chiến dịch tài trợ thử nghiệm | Bắt đầu thu nhỏ lẻ nếu cổng cấp phép đã vượt; mục tiêu doanh thu `[Thái chốt 02/12/2026]` | Có ít nhất một khách trả tiền thật và nguồn nhạc hợp pháp |
 | **T+6 → T+12 tháng** | P2-01 (Premium), P2-05 (TWA), P2-02 (nếu phù hợp), P2-07 | Mở rộng sang kênh trường học/doanh nghiệp; PWA/Google Play | Hướng tới hòa vốn theo mô hình mục 5.4 | Doanh thu ròng ≥ F (1.301.000 đ/tháng) |
 
 ### 6.4. Bảng KPI theo dõi sau v1.0.0
 
 | KPI | Định nghĩa / nguồn đo | Mục tiêu | Giá trị hiện có |
 |---|---|---|---|
-| MAU | Số người chơi duy nhất trong tháng (dashboard admin, định nghĩa "người chơi" ở `01-problem.md` mục 7) | `[CHỜ THÁI CHỐT]` | `[CHỜ ĐIỀN SỐ LIỆU BETA CÔNG KHAI]` |
+| MAU | Số người chơi duy nhất trong tháng (dashboard admin, định nghĩa "người chơi" ở `01-problem.md` mục 7) | `[Thái chốt 02/12/2026]` | `[CHỜ ĐIỀN SỐ LIỆU BETA CÔNG KHAI]` |
 | Người chơi quay lại ≥ 2 ngày | Định nghĩa `01-problem.md` mục 7 | ≥ 30% (mục tiêu beta, giữ làm sàn) | `[CHỜ ĐIỀN SỐ LIỆU BETA CÔNG KHAI]` |
-| Trận hoàn tất mỗi tuần | Dashboard admin | `[CHỜ THÁI CHỐT]` | `[CHỜ ĐIỀN SỐ LIỆU BETA CÔNG KHAI]` |
+| Trận hoàn tất mỗi tuần | Dashboard admin | `[Thái chốt 02/12/2026]` | `[CHỜ ĐIỀN SỐ LIỆU BETA CÔNG KHAI]` |
 | Tỷ lệ chuyển đổi Premium (c) | Người trả tiền ÷ MAU | Theo kịch bản mục 5.4 (1% / 3% / 5%) | Chưa có (chưa thu phí) |
 | Số gói Host đang trả tiền | Hóa đơn | ≥ 10 gói để bù F (mục 5.4) | Chưa có |
 | Số chiến dịch tài trợ | Hợp đồng | ≥ 1/tháng (đủ bù F ở giả định 2.000.000 đ) | Chưa có |
@@ -349,18 +349,18 @@ Tóm tắt lại LEG-02 (`docs/legal/music-preview-licensing.md`) và ADR-003; t
 
 ---
 
-## 8. Việc cần Thái quyết và điền
+## 8. Quyết định đã chốt và việc còn lại của Thái
 
-| # | Việc | Nơi |
-|---|---|---|
-| 1 | Duyệt hoặc đổi giá: Premium 29.000 đ/tháng (249.000 đ/năm), Host 149.000 đ/tháng, tài trợ 2.000.000 đ/chiến dịch | Mục 4.2 |
-| 2 | Chốt tỷ giá 26.000 đ/USD, phí cổng thanh toán 3%, 8 trận/MAU/tháng, giá băng thông 0,12 USD/GB | Mục 5 |
-| 3 | Xác nhận giá EC2, RDS, EBS, IPv4 bằng AWS Pricing Calculator (vùng `ap-southeast-1`) | Mục 5.2 |
-| 4 | Chốt tỷ lệ chuyển đổi c, số gói Host h, tỷ lệ đồng thời 3% làm cơ sở | Mục 5.4, 5.5 |
-| 5 | Điền số liệu khảo sát (K1–K12) và beta thật; nếu H4 không đạt thì hạ gói Host | Mục 3 |
-| 6 | Điền KPI beta công khai từ dashboard admin | Mục 3.3, 6.4 |
-| 7 | Quyết định hướng nguồn nhạc cho giai đoạn thu tiền | Mục 7.1 |
-| 8 | Duyệt mốc thời gian lộ trình | Mục 6.3 |
+| # | Việc | Nơi | Trạng thái |
+|---|---|---|---|
+| 1 | Giá: Premium 29.000 đ/tháng (249.000 đ/năm), Host 149.000 đ/tháng, tài trợ 2.000.000 đ/chiến dịch | Mục 4.2 | Đã chốt theo đề xuất |
+| 2 | Tỷ giá 26.000 đ/USD, phí cổng thanh toán 3%, 8 trận/MAU/tháng, giá băng thông 0,12 USD/GB | Mục 5 | Đã chốt theo đề xuất |
+| 3 | Xác nhận giá EC2, RDS, EBS, IPv4 bằng AWS Pricing Calculator (vùng `ap-southeast-1`) | Mục 5.2 | Còn việc: Thái kiểm lại |
+| 4 | Chốt tỷ lệ chuyển đổi c, số gói Host h, tỷ lệ đồng thời 3% làm cơ sở | Mục 5.4, 5.5 | Đã chốt theo đề xuất |
+| 5 | Điền số liệu khảo sát (K1–K12) và beta thật; nếu H4 không đạt thì hạ gói Host | Mục 3 | Còn việc: Thái điền |
+| 6 | Điền KPI beta công khai từ dashboard admin | Mục 3.3, 6.4 | Còn việc: Thái điền |
+| 7 | Hướng nguồn nhạc: giữ Deezer cho beta phi thương mại, không thu tiền trước khi có nguồn nhạc thương mại hợp pháp (Jamendo, nhạc indie Việt hoặc hợp đồng cấp phép) cho giai đoạn thu tiền | Mục 7.1 | Đã chốt theo đề xuất |
+| 8 | Mốc thời gian lộ trình | Mục 6.3 | Đã chốt theo đề xuất |
 
 ---
 

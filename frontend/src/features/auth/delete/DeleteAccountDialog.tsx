@@ -36,7 +36,14 @@ export function DeleteAccountDialog({ userId, nickname, onClose }: DeleteAccount
   // These callbacks live on the mutation, so they run even if the session was cleared meanwhile
   // (another request's failed refresh) and this dialog is gone.
   const deletion = useDeleteAccount({
-    onSuccess: () => {
+    onSuccess: (deletedUserId) => {
+      const current = useAuthStore.getState().user
+      if (current && current.id !== deletedUserId) {
+        // Late answer: the deleted account is no longer the one in use (another account signed in
+        // from another tab). Leave that session, its cache and the page it is on untouched.
+        toast({ title: t('deleteAccount.successElsewhere') })
+        return
+      }
       // Leave first: clearing the session unmounts the account menu that owns this dialog.
       void navigate('/', { replace: true })
       toast({ title: t('deleteAccount.success'), tone: 'positive' })

@@ -57,6 +57,10 @@ async function deleteAs(confirmedUserId: string) {
 async function deleteAccount(confirmedUserId: string): Promise<void> {
   let result = await deleteAs(confirmedUserId)
   if (result.response.status === 401) {
+    // This 401 may arrive late, after another account took over the session (switched in another
+    // tab). Refreshing then would only disturb that account's session, so stop before it.
+    const current = useAuthStore.getState().user
+    if (current && current.id !== confirmedUserId) throw new DeleteAccountError('identityChanged')
     // The access token expired: refresh once, then retry only if it is still the same account.
     const outcome = await refreshSession()
     if (outcome === 'expired') throw new DeleteAccountError('expired')
@@ -76,7 +80,7 @@ interface UseDeleteAccountOptions {
    * Both run even if the caller has unmounted (they live on the mutation, not on the observer): the
    * session can be cleared by another request while DELETE is pending, which unmounts the dialog.
    */
-  onSuccess?: () => void
+  onSuccess?: (deletedUserId: string) => void
   onError?: (error: DeleteAccountError) => void
 }
 
@@ -93,7 +97,7 @@ export function useDeleteAccount({ onSuccess, onError }: UseDeleteAccountOptions
         throw asFailure(error)
       }
     },
-    onSuccess: () => onSuccess?.(),
+    onSuccess: (_data, deletedUserId) => onSuccess?.(deletedUserId),
     onError: (error) => onError?.(error),
   })
 }

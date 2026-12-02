@@ -378,6 +378,96 @@ describe('DeleteAccountDialog', () => {
     expect(useAuthStore.getState().accessToken).toBeNull()
   })
 
+  it('leaves the session, cache and page of account B alone when the 204 for A arrives late [M3]', async () => {
+    let release = () => {}
+    const gate = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    let received = false
+    const sentWith: (string | null)[] = []
+    server.use(
+      http.delete('*/api/v1/me', async ({ request }) => {
+        received = true
+        sentWith.push(request.headers.get('Authorization'))
+        await gate
+        return new HttpResponse(null, { status: 204 })
+      }),
+    )
+    const queryClient = renderApp()
+    const dialog = await openDialog()
+    await userEvent.type(within(dialog).getByRole('textbox'), 'MinhNhac{Enter}')
+    await waitFor(() => {
+      expect(received).toBe(true)
+    })
+
+    // Account B takes over the session (switched in another tab, restored by a refresh).
+    act(() => {
+      useAuthStore.getState().setSession(otherSession)
+    })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+    release()
+    await waitFor(() => {
+      expect(lastToast()).toMatchObject({
+        title:
+          'Tài khoản bạn đã xác nhận xóa đã được xóa. Phiên đăng nhập hiện tại là tài khoản khác và không bị ảnh hưởng.',
+      })
+    })
+    expect(sentWith).toEqual(['Bearer mock-registered-token'])
+    // B is untouched: session, query cache and the page B is on.
+    expect(useAuthStore.getState().accessToken).toBe('mock-other-token')
+    expect(useAuthStore.getState().user?.nickname).toBe('LanAnh')
+    expect(useSessionStore.getState().role).toBe('USER')
+    expect(queryClient.getQueryData(['profile'])).toEqual({ nickname: 'MinhNhac' })
+    expect(screen.getByText('profile page')).toBeInTheDocument()
+    expect(screen.queryByText('home page')).not.toBeInTheDocument()
+    expect(useToastStore.getState().toasts.some((x) => x.tone === 'positive')).toBe(false)
+  })
+
+  it('does not refresh when the 401 for A arrives late, after B took over [M3]', async () => {
+    let release = () => {}
+    const gate = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    let received = false
+    let refreshes = 0
+    let deletes = 0
+    server.use(
+      http.delete('*/api/v1/me', async () => {
+        deletes++
+        received = true
+        await gate
+        return unauthorized()
+      }),
+      http.post('*/api/v1/auth/refresh', () => {
+        refreshes++
+        return new HttpResponse(null, { status: 503 })
+      }),
+    )
+    renderApp()
+    const dialog = await openDialog()
+    await userEvent.type(within(dialog).getByRole('textbox'), 'MinhNhac{Enter}')
+    await waitFor(() => {
+      expect(received).toBe(true)
+    })
+    act(() => {
+      useAuthStore.getState().setSession(otherSession)
+    })
+
+    release()
+    await waitFor(() => {
+      expect(lastToast()).toMatchObject({
+        title:
+          'Tài khoản đang đăng nhập đã thay đổi nên chưa xóa gì cả. Hãy mở lại mục Xóa tài khoản và xác nhận đúng tài khoản.',
+        tone: 'negative',
+      })
+    })
+    expect(refreshes).toBe(0)
+    expect(deletes).toBe(1)
+    expect(useAuthStore.getState().accessToken).toBe('mock-other-token')
+    expect(screen.getByText('profile page')).toBeInTheDocument()
+  })
+
   it('moves focus back only after the modal dialog is gone [M2]', async () => {
     renderApp()
     const trigger = screen.getByTestId('account-menu-trigger')

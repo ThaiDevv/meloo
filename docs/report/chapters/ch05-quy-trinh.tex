@@ -1,0 +1,151 @@
+\chapter{Quy trình phát triển và triển khai}\label{chap:process}
+
+Chương này trình bày cách đồ án được tổ chức và vận hành: kế hoạch bảy sprint, quản lý công việc trên Jira, mô hình phối hợp giữa một người và các trợ lý lập trình AI, chuỗi CI/CD trên GitHub Actions và hạ tầng triển khai. Nguồn chính là kế hoạch dự án và quy trình làm việc (PM-09, \code{docs/process/01-project-plan.md}, \code{docs/process/02-working-process.md}), tài liệu harness (\code{docs/process/harness.md}, \code{AGENTS.md}), các workflow trong \code{.github/workflows/}, thư mục \code{infra/} và các runbook trong \code{docs/runbooks/}.
+
+\section{Kế hoạch và phạm vi theo sprint}
+
+\subsection{Ba mốc nộp và bảy sprint}
+
+Dự án căn theo ba mốc của học phần: đăng ký đề tài (24/10/2026, BIZ-01), thuyết minh thiết kế chi tiết (16/11/2026, DOC-05) và báo cáo cuối kỳ cùng bảo vệ (02/12/2026, DOC-08 và DEF-01). Giữa các mốc là bảy sprint, mỗi sprint khoảng một tuần (Bảng~\ref{tab:sprints}). Ba sprint đầu có ngày gối đầu ba đến bốn ngày theo metadata Jira: S1 được kích hoạt sớm khi monorepo sẵn sàng để soạn SRS và hợp đồng API song song; từ S3 trở đi các sprint chạy tuần tự.
+
+\begin{table}[htbp]
+\centering
+\caption{Bảy sprint của dự án (nguồn: PM-09 mục 4; số ticket theo ảnh chụp Jira ngày 02/11/2026)}\label{tab:sprints}
+\small
+\begin{tabularx}{\linewidth}{@{}L{1cm}L{2.8cm}L{1.3cm}Y@{}}
+\toprule
+\textbf{Sprint} & \textbf{Thời gian} & \textbf{Ticket} & \textbf{Mục tiêu}\\
+\midrule
+S0 & 17/10--25/10/2026 & 14 & Đăng ký đề tài; monorepo, CI, harness cho agent; phát hành khảo sát; chốt nguồn nhạc.\\
+S1 & 22/10--01/11/2026 & 27 & SRS, use case, ERD và migration; hợp đồng API v1; identity, catalog, engine luật chơi; bản v0.1.0 lên production.\\
+S2 & 28/10--08/11/2026 & 29 & Chơi đơn đầu cuối (v0.2.0); hạ tầng STOMP; sơ đồ thiết kế chi tiết; kế hoạch và quy trình.\\
+S3 & 09/11--15/11/2026 & 16 & Phòng riêng realtime 2--5 người (v0.3.0); nộp thuyết minh thiết kế; beta kín.\\
+S4 & 16/11--22/11/2026 & 16 & Đăng nhập Google, lịch sử, xếp hạng, ghép trận, thử thách ngày, dashboard admin; beta công khai.\\
+S5 & 23/11--29/11/2026 & 18 & Đăng nhập Facebook, huy hiệu, PWA, rà soát OWASP, kiểm thử tải, UAT; đóng băng tính năng 23:59 ngày 29/11.\\
+S6 & 30/11--02/12/2026 & 8 & Không thêm tính năng; sửa lỗi tồn đọng; báo cáo, slide, video; phát hành v1.0.0.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Phân rã công việc và MoSCoW}
+
+Backlog trên Jira gồm 150 issue: 14 epic (E01 đến E14) và 136 ticket công việc. Theo ảnh chụp JQL ngày 02/11/2026, 136 ticket được phân loại 99 Must (72,8\%), 24 Should (17,6\%), 8 Could (5,9\%), 4 Won't (2,9\%) và 1 ticket chưa gán nhãn. Tỷ lệ Must cao hơn khuyến nghị thông thường (không quá 60\%) vì học phần yêu cầu một khối lượng lớn tài liệu bắt buộc (SRS, use case, UML, kiến trúc, ERD, kế hoạch kiểm thử, báo cáo, slide), tất cả phải xếp vào Must để đủ điều kiện nghiệm thu. Bốn ticket Won't là bốn ticket voice chat của epic E08 bị hủy ngày 14/11/2026.
+
+Các số liệu trên là ảnh chụp tại ngày 02/11/2026 trong PM-09; tài liệu chưa có ảnh chụp tương ứng tại thời điểm kết thúc S6. Trạng thái cuối cùng của backlog cần lấy từ Jira: \pending{[CHỜ THÁI ĐIỀN: số ticket Done / chưa Done của 136 ticket tại ngày nộp, theo JQL \texttt{project = MEL}]}.
+
+\section{Mô hình phối hợp người và trợ lý AI}
+
+\subsection{Vai trò}
+
+Đồ án áp dụng một mô hình cộng tác đặc thù: một người (Trần Văn Thái) giữ vai trò Product Owner kiêm Tech Lead, điều phối ba trợ lý lập trình AI trong môi trường đa tác tử Orca. Mô hình này không phải ``nhờ AI viết hộ'', mà là một quy trình kỹ thuật phần mềm có giám sát: mọi hành vi của trợ lý bị đóng khung bởi ràng buộc kiến trúc, kiểm tra hợp đồng tự động, ma trận quyền và cổng chất lượng trước khi được hợp nhất (Bảng~\ref{tab:roles}).
+
+\begin{table}[htbp]
+\centering
+\caption{Ma trận vai trò (nguồn: \texttt{AGENTS.md}, PM-09 \texttt{02-working-process.md} mục 1)}\label{tab:roles}
+\small
+\begin{tabularx}{\linewidth}{@{}L{2.4cm}L{5.2cm}Y@{}}
+\toprule
+\textbf{Thành viên} & \textbf{Làm} & \textbf{Review và quyền hạn}\\
+\midrule
+Thái & Định hướng sản phẩm, quyết định nghiệp vụ BR, lập kế hoạch sprint, duyệt kiến trúc. & Nghiệm thu cuối mọi PR; người duy nhất hợp nhất PR và đổi trạng thái Jira.\\
+Codex & Backend Spring Boot, CSDL, CI/CD, hạ tầng, E2E. & Review PR của Claude và Antigravity.\\
+Claude & Frontend, hợp đồng API, nháp tài liệu, một số ticket backend thuần logic. & Review PR của Codex và Antigravity.\\
+Antigravity & Ticket được Thái giao trực tiếp. & Review khi được chỉ định.\\
+Subagent QA, verifier & Kiểm tra khớp nối hợp đồng, i18n, máy trạng thái; kiểm chứng phản biện từng nhận xét review. & Chỉ đọc, báo cáo về phiên chính.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Nguyên tắc nền tảng là người viết khác người review, luôn luôn; tác giả thực tế được ghi trong mô tả PR. Các trợ lý chỉ đọc Jira qua MCP, không có quyền ghi; mọi ticket mới do Thái tạo từ nội dung trợ lý soạn sẵn.
+
+\subsection{Vòng đời một ticket}
+
+Mỗi ticket đi qua cùng một đường: đọc ticket, kiểm tra Definition of Ready, tạo branch, lập kế hoạch, làm, tự kiểm tra phạm vi và test, QA khớp nối, review chéo có kiểm chứng, mở PR, Thái nghiệm thu và hợp nhất (Hình~\ref{fig:ticket-lifecycle}). Quy trình được đóng gói thành các skill dùng chung cho cả Claude Code và Codex (\code{meloo-ticket}, \code{meloo-review} và các skill chuyên môn theo lane), để hai trợ lý khác nhau vẫn chạy cùng một quy trình.
+
+\meloofig[0.62\textheight]{activity/ticket-lifecycle}{Vòng đời một ticket từ Jira đến khi hợp nhất}{fig:ticket-lifecycle}
+
+\begin{itemize}
+\item \textbf{Definition of Ready:} có mục tiêu và tiêu chí nghiệm thu kiểm chứng được; có phạm vi file; phụ thuộc đã hợp nhất vào \code{main}; không trùng khóa module hay khóa file nóng với ticket đang chạy; vừa sức một phiên (PR khoảng 400 dòng). Thiếu một điều kiện thì trợ lý phải dừng và báo, không ``làm tạm''.
+\item \textbf{Definition of Done:} đạt toàn bộ tiêu chí nghiệm thu với bằng chứng trong PR; có test (unit, integration với Testcontainers, E2E cho luồng chính); độ phủ domain từ 80\%; CI xanh; không sửa ngoài phạm vi; không còn TODO, log gỡ lỗi hay secret; review chéo không còn lỗi mức Blocker hoặc Major; đủ i18n vi và en.
+\end{itemize}
+
+\subsection{Mười luật chống xung đột}
+
+Khi nhiều trợ lý cùng làm trên một kho mã, rủi ro lớn nhất là xung đột Git và sửa lấn module của nhau. \code{AGENTS.md} quy định mười luật, trong đó quan trọng nhất là:
+\begin{enumerate}
+\item Một ticket, một worktree, một branch, một PR.
+\item Chỉ bắt đầu khi mọi phụ thuộc đã hợp nhất vào \code{main}.
+\item Chỉ sửa file trong phạm vi của ticket; cần sửa file khác thì dừng và ghi vào PR.
+\item Khóa module: hai ticket không chạy cùng lúc nếu phạm vi trùng thư mục.
+\item Khóa file nóng: mỗi nhãn \code{hot-*} (hợp đồng, migration, \code{pom.xml}, \code{package.json}, khung ứng dụng frontend, module dùng chung, CI) chỉ một ticket đang làm được giữ.
+\item Hợp đồng trước: API chỉ đổi qua ticket \code{CT-xx}.
+\item Tối đa hai trợ lý cùng lúc (một tác giả và một reviewer).
+\item Trợ lý không hợp nhất, không approve, không đổi Jira; chỉ Thái hợp nhất.
+\end{enumerate}
+Các luật này được cưỡng chế bằng công cụ, không chỉ bằng văn bản: script \code{check-scope.sh} và workflow \code{scope-guard.yml} so danh sách file thay đổi với phạm vi khai báo trong PR; Spring Modulith chặn gọi chéo module; cấu hình \code{.claude/settings.json} và \code{.codex/rules/} chặn các lệnh nguy hiểm như hợp nhất PR, push lên \code{main} hay \code{git push --force} trần.
+
+\subsection{Review chéo có kiểm chứng}
+
+Nhận xét review được phân ba mức: Blocker (lộ đáp án, lỗ hổng bảo mật, sửa ngoài phạm vi, vỡ build, sai BR cốt lõi), Major (thiếu test cho tiêu chí nghiệm thu, nguy cơ race condition, truy vấn N+1, thiếu i18n, mâu thuẫn số liệu) và Minor. Tác giả phải sửa mọi Blocker và Major; không đồng ý thì phải phản biện bằng test hoặc trích dẫn BR, ADR. Với ticket review sâu, mỗi nhận xét Blocker hoặc Major được một subagent verifier kiểm chứng độc lập: chỉ xác nhận khi có dòng code chứng minh lỗi, và chỉ bác bỏ khi có dòng code chặn lỗi. Quy tắc bác bỏ này được bổ sung sau khi một lần review thử bác nhầm một lỗi N+1 có thật (lịch sử thay đổi harness ngày 18/10/2026 trong \code{CLAUDE.md}). Sau hai vòng vẫn bất đồng thì Thái là trọng tài.
+
+\subsection{Ticket bổ sung}
+
+Khi trợ lý phát hiện thiếu sót ngoài phạm vi ticket đang làm, quy trình không cho sửa lan man mà yêu cầu đề xuất ticket bổ sung. PM-09 ghi nhận 12 ticket loại này, ví dụ MEL-124 bổ sung hợp đồng phát audio bằng token mờ khi phát hiện nguy cơ lộ đáp án, MEL-127 cấu hình Caddy ghi đè \code{X-Forwarded-For}, và bộ bốn ticket MEL-149 đến MEL-152 đồng bộ luật xếp hạng mới trên tài liệu, hợp đồng, backend và frontend.
+
+\section{Tích hợp và triển khai liên tục}
+
+Kho mã có năm workflow GitHub Actions (Bảng~\ref{tab:workflows}). Vì gói miễn phí giới hạn 2.000 phút mỗi tháng, workflow CI phát hiện vùng thay đổi trước và chỉ chạy job tương ứng: sửa tài liệu không chạy build backend.
+
+\begin{table}[htbp]
+\centering
+\caption{Các workflow GitHub Actions (nguồn: \texttt{.github/workflows/})}\label{tab:workflows}
+\small
+\begin{tabularx}{\linewidth}{@{}L{3.2cm}L{3.3cm}Y@{}}
+\toprule
+\textbf{Workflow} & \textbf{Kích hoạt} & \textbf{Nội dung}\\
+\midrule
+\code{ci.yml} & Mọi PR, push lên \code{main} & Phát hiện vùng thay đổi; backend: Spotless và \code{mvnw verify} (test, Modulith, JaCoCo); frontend: typecheck, lint, format, unit test, build, kiểm tra đủ khóa dịch vi/en; contracts: lint OpenAPI và AsyncAPI, kiểm tra kiểu TypeScript sinh ra; quét secret bằng gitleaks.\\
+\code{e2e.yml} & PR và push chạm frontend, backend, contracts & Playwright với backend và PostgreSQL thật qua Docker Compose, seed cố định, âm thanh giả lập.\\
+\code{scope-guard.yml} & Mở hoặc cập nhật PR & So file thay đổi với khối \code{meloo:scope} trong mô tả PR.\\
+\code{harness.yml} & PR chạm \code{AGENTS.md}, \code{.claude/}, \code{.codex/} & Kiểm tra cấu hình harness của trợ lý.\\
+\code{deploy-backend.yml} & Push lên \code{main}, tag \code{v*}, chạy tay & Build image Docker, đẩy lên GHCR, mở SSH tạm thời và triển khai lên EC2 bằng \code{deploy-ec2.sh}.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Frontend được Vercel triển khai tự động: bản production lấy từ \code{main}, mỗi PR có một bản preview riêng để xem trước giao diện.
+
+\section{Hạ tầng triển khai}
+
+\meloofig[0.62\textheight]{deployment/deployment}{Sơ đồ triển khai hạ tầng}{fig:deployment}
+
+Hình~\ref{fig:deployment} và Bảng~\ref{tab:infra} mô tả hạ tầng theo ADR-006 và runbook \code{docs/runbooks/aws-setup.md}. Toàn bộ backend nằm ở vùng \code{ap-southeast-1} (Singapore).
+
+\begin{table}[htbp]
+\centering
+\caption{Thành phần hạ tầng (nguồn: \texttt{infra/README.md}, \texttt{aws-setup.md}, DOC-04 mục 3)}\label{tab:infra}
+\small
+\begin{tabularx}{\linewidth}{@{}L{3cm}Y@{}}
+\toprule
+\textbf{Thành phần} & \textbf{Cấu hình}\\
+\midrule
+Frontend & Vercel; production từ \code{main}, preview cho mỗi PR.\\
+DNS & Cloudflare: frontend trỏ về Vercel, API \code{api.meloo.id.vn} trỏ về EC2.\\
+Máy chủ & EC2 \code{t3.micro} (2 vCPU, 1 GB RAM), swap 2 GB, EBS gp3 25 GB; Docker Compose gồm Caddy 2 (cổng 80, 443) và backend chỉ mở cổng 8080 trong mạng nội bộ Docker.\\
+CSDL & RDS PostgreSQL 17, 20 GB, không truy cập công khai, chỉ nhận cổng 5432 từ security group của EC2; sao lưu tự động hằng ngày.\\
+Image & GitHub Container Registry (GHCR).\\
+Bảo mật mạng & Security group EC2 mở 80 và 443; SSH 22 chỉ từ IP của quản trị viên, script dọn rule SSH cũ.\\
+Giám sát & Sentry và UptimeRobot (\code{infra/monitoring/README.md}); AWS Budgets cảnh báo khi chi phí vượt 1 USD.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Vận hành được chuẩn hóa thành tám runbook: thiết lập AWS, phát triển local, nạp seed kho nhạc, sao lưu và khôi phục, cùng bốn runbook sự cố (backend, CSDL đầy, HTTPS, API nhạc). Theo DOC-04, việc dựng lại EC2, cấu hình Caddy và triển khai đã được script hóa trong \code{infra/aws/setup-ec2.sh} và \code{infra/compose/deploy-ec2.sh} để đáp ứng mục tiêu khôi phục trong một giờ (NFR-15); diễn tập khôi phục thực tế chưa có bằng chứng trong kho mã (Chương~\ref{chap:testing}).
+
+\section{Kết quả vận hành quy trình}
+
+Tại commit \code{1081c2e}, nhánh \code{main} có 135 commit, bắt đầu từ ngày 18/10/2026; 126 commit có tiền tố mã ticket \code{MEL-} nhờ quy ước giữ tiền tố khi squash merge. GitHub ghi nhận 134 PR đã hợp nhất. Kho mã mới có một tag phát hành là \code{v0.1.0}; các mốc v0.2.0, v0.3.0 được nhắc trong kế hoạch nhưng chưa được gắn tag, và tag \code{v1.0.0} thuộc ticket REL-01 (MEL-103) chưa thực hiện tại thời điểm soạn báo cáo.
+
+Quy trình cũng tự cải tiến: các góp ý harness trong PR được tổng hợp ở sprint review (ví dụ \code{docs/process/sprint-reviews/S3.md}) và đưa vào bảng lịch sử thay đổi harness trong \code{CLAUDE.md}. Một số thay đổi tiêu biểu: chỉ bác bỏ nhận xét review khi có dòng code chặn lỗi (sau khi bác nhầm một lỗi N+1 thật); script kiểm tra phụ thuộc tra thêm PR đã hợp nhất khi commit squash mất tiền tố \code{MEL}; cấm dòng ghi công trợ lý trong commit để tác giả commit là sinh viên, còn trợ lý được ghi danh trong mô tả PR.
+
+Hạn chế cần ghi nhận: tài liệu sprint review hiện chỉ có S3; các ảnh chụp tiến độ trong PM-09 dừng ở ngày 02/11/2026; số liệu vận tốc sprint và biểu đồ burndown chưa được trích xuất từ Jira vào kho mã: \pending{[CHỜ THÁI ĐIỀN: ảnh chụp board Jira hoặc burndown cuối S6, nếu muốn đưa vào phụ lục]}.

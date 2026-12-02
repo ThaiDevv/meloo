@@ -1,3 +1,10 @@
+# Báo cáo cuối kỳ (DOC-08 · MEL-101)
+
+- [`MELOO-Bao-cao-cuoi-ky.pdf`](MELOO-Bao-cao-cuoi-ky.pdf): báo cáo cuối kỳ chín chương, biên dịch bằng XeLaTeX từ [`docs/report/`](../report/) (đối chiếu `main` tại `1081c2e`).
+- Build lại: `docs/report/build.sh`. Các ô chữ đỏ `[CHỜ THÁI ĐIỀN: …]` và `[CHỜ ĐIỀN SỐ LIỆU BETA/UAT THỰC TẾ]` phải được điền trước khi nộp (Phụ lục B của báo cáo).
+
+---
+
 # Bộ ảnh sơ đồ cập nhật ngày 15/11/2026
 
 Bộ nộp mới đã bỏ voice chat, cập nhật luật rank và đối chiếu lớp với code, chia thành đúng ba thư mục theo yêu cầu giảng viên:

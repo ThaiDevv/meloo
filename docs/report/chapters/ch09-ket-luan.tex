@@ -1,0 +1,87 @@
+\chapter{Kết luận và hướng phát triển}\label{chap:conclusion}
+
+\section{Đối chiếu kết quả với mục tiêu}
+
+Bảng~\ref{tab:objectives} đối chiếu từng nhóm mục tiêu đặt ra ở Chương~\ref{chap:intro} với bằng chứng thu được.
+
+\begin{longtable}{@{}L{3.4cm}L{7.3cm}L{4.2cm}@{}}
+\caption{Đối chiếu mục tiêu và kết quả}\label{tab:objectives}\\
+\toprule
+\textbf{Mục tiêu} & \textbf{Kết quả và bằng chứng} & \textbf{Đánh giá}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Mục tiêu} & \textbf{Kết quả và bằng chứng} & \textbf{Đánh giá}\\
+\midrule
+\endhead
+Sản phẩm: web game đoán nhạc realtime, vào bằng link, phòng 2--5 người, chat & Mọi FR còn hiệu lực đã hợp nhất vào \code{main} (Bảng~\ref{tab:fr-delivery}); chơi đơn, thử thách ngày, phòng riêng và công khai, ghép trận, chat, xếp hạng, huy hiệu, quản trị, PWA. & Đạt về chức năng; còn lỗi tồn đọng (mục~\ref{sec:open-issues}).\\
+Kỹ thuật: modular monolith, STOMP, server là trọng tài, token HMAC & Chín module nghiệp vụ, Modulith không vi phạm; 851/851 ca backend và 753/753 ca frontend đạt; độ phủ domain 96,98\%; đáp án không lộ qua REST, STOMP, log. & Đạt; riêng BUG-A, BUG-B (High) cần vá để bảo đảm công bằng trọn vẹn.\\
+Chất lượng phi chức năng & NFR-09 đạt; NFR-02, NFR-03 đạt ở local; NFR-04, NFR-13 đạt qua test tự động; NFR-01, NFR-06, NFR-12 đạt một phần; NFR-10, NFR-11, NFR-14, NFR-15 chưa đủ bằng chứng (Bảng~\ref{tab:nfr-status}). & Đạt một phần.\\
+Quy trình: Scrum một tuần, một người điều phối trợ lý AI, CI/CD, API-first & Bảy sprint; 150 issue Jira; 134 PR hợp nhất qua review chéo; năm workflow CI/CD; mười luật chống xung đột được cưỡng chế bằng công cụ. & Đạt.\\
+Kiểm chứng giả thuyết H1--H4 & Ngưỡng chốt trước ngày 19/10/2026; khảo sát chưa có số liệu trong kho mã. & \pending{[CHỜ ĐIỀN SỐ LIỆU BETA/UAT THỰC TẾ]}\\
+KPI người dùng thật (30 tài khoản, 100 trận, 30\% quay lại, CSAT $\ge$ 4,0) & Dashboard admin đã có để đo; chưa có số liệu beta công khai trong kho mã. & \pending{[CHỜ ĐIỀN SỐ LIỆU BETA/UAT THỰC TẾ]}\\
+Kế hoạch khởi nghiệp & Business Model Canvas, mức giá, chi phí, hòa vốn và lộ trình Phase 2 với giả định đã được PO chốt. & Đạt ở mức kế hoạch; giả định chưa kiểm chứng.\\
+\bottomrule
+\end{longtable}
+
+\section{Đóng góp chính}
+
+\begin{enumerate}
+\item Một sản phẩm web game hoàn chỉnh cho bài toán có thật quan sát được: game đoán nhạc chuyên biệt cho nhóm bạn người Việt, vào bằng một link, với luật nghe mở dần cho cả phòng nhiều người.
+\item Một thiết kế lấy tính công bằng làm trục: server là trọng tài, đoạn nhạc cấp qua token HMAC cắt theo mức nghe, mỗi phòng một hàng đợi lệnh tuần tự, phân xử lượt đoán sát giờ theo thời điểm server nhận.
+\item Một quy trình phát triển có kiểm soát cho mô hình một người làm việc cùng nhiều trợ lý lập trình AI: skill dùng chung, phạm vi file được kiểm tra tự động, khóa file nóng, review chéo có kiểm chứng phản biện, và trợ lý không có quyền hợp nhất hay sửa Jira.
+\item Một cách trình bày trung thực về bằng chứng: ngưỡng kiểm chứng đặt trước khi có dữ liệu, số liệu mô phỏng được gắn nhãn và loại khỏi kết luận, lỗi bảo mật được công bố ở mức phòng thủ.
+\end{enumerate}
+
+\section{Lỗi tồn đọng trước phiên bản 1.0.0}\label{sec:open-issues}
+
+Theo DOC-06 mục 7, các vấn đề sau cần xử lý hoặc có quyết định chấp nhận rủi ro của Thái trước khi gắn tag \code{v1.0.0} (REL-01, MEL-103):
+\begin{itemize}
+\item \textbf{Chặn phát hành:} BUG-A (phân xử thời điểm nhận lệnh) và BUG-B (kênh phụ dò đáp án qua chat), cả hai mức High, cần bản vá kèm test hồi quy.
+\item \textbf{Ưu tiên cao:} BUG-C (phòng không giới hạn, không được dọn), BUG-D (khóa và xóa tài khoản chưa thu hồi phiên STOMP), BUG-F (phụ thuộc có advisory); ca E2E phòng nhiều người dừng ở phép kiểm thông báo bộ lọc chat.
+\item \textbf{Mức thấp, có thể hoãn có thời hạn:} BUG-E (thiếu CSP), BUG-G (thiếu giới hạn tần suất), BUG-H (tiêu đề phi Latin), BUG-I (subscription sau khi rời phòng); ảnh dashboard khác snapshot; tràn ngang hộp thoại khóa tài khoản ở 360 px.
+\item \textbf{Bằng chứng thực địa còn thiếu:} đo tải trên EC2, UAT với người dùng thật, số liệu khảo sát và beta, số liệu độ sẵn sàng, diễn tập khôi phục.
+\item \textbf{Dọn dẹp:} package \code{voice} rỗng trong backend; dòng danh mục UC-07 chưa cập nhật theo luật xếp hạng 01/11/2026; ADR-003 vẫn ở trạng thái Đề xuất.
+\end{itemize}
+
+Trạng thái xử lý các lỗi trên tại ngày nộp: \pending{[CHỜ THÁI ĐIỀN: lỗi nào đã vá (mã PR), lỗi nào được chấp nhận rủi ro kèm mốc theo dõi]}.
+
+\section{Hướng phát triển}
+
+Bảy hướng của Phase 2 (epic E14, MEL-105 đến MEL-111) được sắp theo vai trò trong kế hoạch khởi nghiệp:
+
+\begin{table}[htbp]
+\centering
+\caption{Lộ trình Phase 2 (nguồn: BIZ-08 mục 6.2)}\label{tab:phase2}
+\small
+\begin{tabularx}{\linewidth}{@{}L{1.3cm}L{1.6cm}L{5.2cm}Y@{}}
+\toprule
+\textbf{Mã} & \textbf{Ticket} & \textbf{Tính năng} & \textbf{Phụ thuộc chính}\\
+\midrule
+P2-01 & MEL-105 & Gói Premium & Cổng cấp phép nhạc; cổng thanh toán\\
+P2-02 & MEL-106 & Quảng cáo nhẹ giữa các trận & Cổng cấp phép; không phá trải nghiệm\\
+P2-03 & MEL-107 & Chế độ Host cho lớp học, team building, streamer & H4 đạt ngưỡng\\
+P2-04 & MEL-108 & Bài hát tài trợ cho nghệ sĩ, nhãn đĩa & Cổng cấp phép\\
+P2-05 & MEL-109 & Google Play qua TWA, sau đó ứng dụng di động & Sản phẩm ổn định\\
+P2-06 & MEL-110 & Mở rộng ngang: Redis và STOMP broker relay & Đo EC2 chạm ngưỡng NFR-03\\
+P2-07 & MEL-111 & Chế độ đội, sinh tồn, giải đấu & Sau P2-06 nếu tải tăng\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Ngoài Phase 2, các hướng cải tiến kỹ thuật đã được nêu trong tài liệu thiết kế gồm: tách dịch vụ streaming audio ra khỏi máy chủ chính, tách VPC riêng có private subnet cho CSDL, cơ chế tự khởi động lại khi ứng dụng treo, và mức cảnh cáo trước khi khóa tài khoản trong kiểm duyệt.
+
+\section{Bài học kinh nghiệm}
+
+\begin{enumerate}
+\item \textbf{Đặt ngưỡng kiểm chứng trước khi có dữ liệu.} Việc chốt ngưỡng H1 đến H4 từ ngày 19/10/2026 giúp kết luận không bị điều chỉnh theo số liệu. Mặt trái là phải chấp nhận báo cáo ``chưa có số liệu'' khi khảo sát và beta chưa hoàn tất, thay vì lấp chỗ trống bằng dữ liệu mô phỏng.
+\item \textbf{Cắt phạm vi sớm và có lý do.} Bỏ voice chat ngày 14/11/2026 giải phóng thời gian cho phần lõi; giữ mã FR-12, BR-18, BR-19 giúp tài liệu, ticket và test không lệch tham chiếu.
+\item \textbf{Thay đổi luật nghiệp vụ lan rộng hơn dự kiến.} Đổi luật xếp hạng ngày 01/11/2026 cần bốn ticket bổ sung trên tài liệu, hợp đồng, backend và frontend, và vẫn để sót một dòng danh mục use case. Một thay đổi nghiệp vụ nên đi kèm danh sách kiểm tra tài liệu bị ảnh hưởng.
+\item \textbf{Trợ lý AI cần ràng buộc bằng công cụ, không chỉ bằng văn bản.} Kiểm tra phạm vi tự động, kiểm tra ranh giới module, khóa lệnh nguy hiểm và review chéo có kiểm chứng đã ngăn sửa lấn phạm vi và bác nhầm lỗi. Bản thân harness cũng phải được cải tiến liên tục từ các lỗi gặp phải.
+\item \textbf{Kết quả kiểm thử local không thay được đo trên hạ tầng thật.} Máy đo local mạnh hơn nhiều EC2 \code{t3.micro}; các NFR về tải và độ trễ cần được đo lại trên môi trường triển khai trước khi kết luận.
+\item \textbf{Rà soát bảo mật độc lập tìm ra lỗi mà test chức năng bỏ sót.} Hai lỗi High của SEC-01 đều liên quan đến tính công bằng, phần được thiết kế kỹ nhất. Rà soát nên được đưa sớm hơn vào lịch, không để sát ngày đóng băng tính năng.
+\end{enumerate}
+
+\section{Kết luận}
+
+Đồ án đã xây dựng được Meloo, một web game đoán tên bài hát thời gian thực cho nhóm bạn người Việt, với đầy đủ các yêu cầu chức năng còn hiệu lực, kiến trúc module rõ ràng, bộ kiểm thử tự động lớn và một quy trình phát triển có kiểm soát cho mô hình một người phối hợp cùng các trợ lý lập trình AI. Về kỹ thuật, sản phẩm đạt phần lớn mục tiêu, với hai lỗi bảo mật mức High cần vá trước khi phát hành. Về bài toán khởi nghiệp, câu hỏi quan trọng nhất là người dùng có thật sự cần sản phẩm hay không vẫn đang chờ số liệu khảo sát, beta và UAT thực tế; báo cáo giữ nguyên các ô trống có đánh dấu thay vì đưa ra kết luận chưa có bằng chứng.

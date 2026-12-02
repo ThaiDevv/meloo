@@ -1,0 +1,49 @@
+% Meloo final report (DOC-08 / MEL-101). Build: ./build.sh (XeLaTeX, 3 passes).
+\documentclass[13pt,a4paper,oneside]{extreport}
+\input{preamble}
+
+\begin{document}
+
+\pagenumbering{gobble}
+\input{frontmatter/cover}
+
+\pagenumbering{roman}
+\setcounter{page}{1}
+\input{frontmatter/review-page}
+\input{frontmatter/declaration}
+\input{frontmatter/abstract}
+
+\cleardoublepage
+\phantomsection
+\addcontentsline{toc}{chapter}{Mục lục}
+\tableofcontents
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{Danh mục hình vẽ}
+\listoffigures
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{Danh mục bảng biểu}
+\listoftables
+\input{frontmatter/abbreviations}
+
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\input{chapters/ch01-gioi-thieu}
+\input{chapters/ch02-khao-sat}
+\input{chapters/ch03-dac-ta}
+\input{chapters/ch04-thiet-ke}
+\input{chapters/ch05-quy-trinh}
+\input{chapters/ch06-kiem-thu}
+\input{chapters/ch07-beta}
+\input{chapters/ch08-khoi-nghiep}
+\input{chapters/ch09-ket-luan}
+
+\input{backmatter/references}
+
+\appendix
+\addtocontents{toc}{\protect\renewcommand{\protect\chaptername}{Phụ lục}}
+\input{backmatter/appendix}
+
+\end{document}

@@ -1,0 +1,245 @@
+\chapter{Đặc tả yêu cầu phần mềm}\label{chap:srs}
+
+Chương này tổng hợp đặc tả yêu cầu phần mềm (SRS v1, DOC-01, \code{docs/srs/01-srs.md}), bộ quy tắc nghiệp vụ BR-01 đến BR-29 (\code{docs/srs/02-business-rules.md}), thuật ngữ (\code{docs/srs/03-glossary.md}) và mô hình use case (DOC-02, \code{docs/srs/usecases/}). SRS chốt ngày 22/10/2026, cập nhật luật xếp hạng ngày 01/11/2026 và bỏ voice chat ngày 14/11/2026. Các mã định danh FR, NFR, BR, UC được giữ nguyên để truy vết chéo giữa tài liệu, ticket Jira và mã kiểm thử.
+
+\section{Tác nhân}
+
+\begin{table}[htbp]
+\centering
+\caption{Tác nhân của hệ thống (nguồn: \texttt{usecases/00-tong-quan.md} mục 1)}\label{tab:actors}
+\small
+\begin{tabularx}{\linewidth}{@{}L{3.4cm}L{1.4cm}Y@{}}
+\toprule
+\textbf{Tác nhân} & \textbf{Loại} & \textbf{Vai trò}\\
+\midrule
+Khách & Chính & Người chơi chưa đăng nhập, dùng biệt danh. Là tác nhân gốc: mọi use case chơi đều mở cho Khách, trừ ghép trận xếp hạng.\\
+Người chơi đã đăng nhập & Chính & Thừa hưởng use case của Khách; thêm ghép trận tính rank và xóa tài khoản.\\
+Chủ phòng & Chính & Vai trò trong phòng tự tạo: chọn bộ nhạc, số vòng, bắt đầu trận, mời người ra. Phòng ghép trận không có chủ phòng.\\
+Quản trị viên & Chính & Dashboard, kho nhạc, bộ đề, người dùng, báo cáo vi phạm, từ cấm, nhật ký.\\
+Hệ thống API nhạc & Phụ & Nguồn bài hát và đoạn preview (Deezer, theo đề xuất ADR-003).\\
+Nhà cung cấp OAuth & Phụ & Google (Must), Facebook (Should) xác thực danh tính.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Yêu cầu chức năng}
+
+SRS có 19 yêu cầu chức năng chia thành tám nhóm (Bảng~\ref{tab:fr}). Ưu tiên theo MoSCoW: Must bắt buộc để bảo vệ, Should làm nếu kịp sau Must, Could để Phase 2; khi trễ thì cắt từ dưới lên, không bao giờ cắt Must.
+
+\begin{longtable}{@{}L{1.3cm}L{7.9cm}L{1.3cm}L{1.1cm}L{2.5cm}@{}}
+\caption{Yêu cầu chức năng FR-01 đến FR-19 (nguồn: SRS mục 3)}\label{tab:fr}\\
+\toprule
+\textbf{Mã} & \textbf{Yêu cầu} & \textbf{Ưu tiên} & \textbf{Sprint} & \textbf{BR}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Mã} & \textbf{Yêu cầu} & \textbf{Ưu tiên} & \textbf{Sprint} & \textbf{BR}\\
+\midrule
+\endhead
+\multicolumn{5}{@{}l}{\textit{Tài khoản}}\\
+FR-01 & Chơi ngay không cần đăng ký (khách) cho chơi đơn và phòng tự tạo, bằng biệt danh; ghép trận tính rank yêu cầu đăng nhập. & Must & S1 & BR-20, BR-22\\
+FR-02 & Đăng nhập Google, gộp lịch sử, thống kê, huy hiệu của khách vào tài khoản. & Must & S4 & BR-21\\
+FR-03 & Đăng nhập Facebook và xóa tài khoản. & Should & S5 & BR-21\\
+FR-04 & Hồ sơ người chơi. & Must & S4 & ---\\
+\multicolumn{5}{@{}l}{\textit{Kho nhạc}}\\
+FR-05 & Nhập bài từ API nhạc, phân loại thể loại, quốc gia, ca sĩ, thập niên; vô hiệu hóa bài lỗi preview. & Must & S1 & BR-27\\
+FR-06 & Tìm tên bài có gợi ý, không cần gõ dấu. & Must & S1 & BR-05\\
+\multicolumn{5}{@{}l}{\textit{Chơi đơn}}\\
+FR-07 & Chơi đơn là chế độ luyện tập: nghe mở dần 5 mức, nghe lại, nghe thêm hoặc bỏ qua, đoán bằng ô gợi ý, tính điểm theo mức và combo (không tính rank); sau mỗi vòng thấy nguồn nhạc và link nghe đầy đủ. & Must & S2 & BR-01..09, BR-23, BR-27, BR-29\\
+FR-08 & Thử thách hằng ngày một bài chung, chia sẻ kết quả không lộ tên bài. & Should & S4 & BR-07, BR-25\\
+\multicolumn{5}{@{}l}{\textit{Chơi nhiều người}}\\
+FR-09 & Tạo phòng riêng (mã hoặc link) hoặc công khai, sảnh chờ, trận realtime, bảng điểm trực tiếp, công bố người thắng, chơi lại; chủ phòng mời người ra; người vào giữa trận chờ ở sảnh. & Must & S3 & BR-07..12, BR-14, BR-15\\
+FR-10 & Vào phòng công khai từ danh sách; người chơi đã đăng nhập ghép trận nhanh 2--5 người tính điểm rank, có đếm ngược và gợi ý khi chờ lâu. & Must & S4 & BR-11, BR-13, BR-20, BR-24\\
+\multicolumn{5}{@{}l}{\textit{Giao tiếp}}\\
+FR-11 & Chat chữ trong phòng: chặn tin lộ đáp án, lọc từ cấm, báo cáo vi phạm. & Must & S3 & BR-16, BR-17\\
+FR-12 & \textit{Voice chat trong phòng riêng. Đã bỏ ngày 14/11/2026}, giữ mã để không lệch tham chiếu. & Won't & --- & (BR-18, BR-19)\\
+\multicolumn{5}{@{}l}{\textit{Tiến trình}}\\
+FR-13 & Lưu lịch sử trận, hồ sơ, thống kê cá nhân cho mọi trận. & Must & S4 & BR-23\\
+FR-14 & Bảng xếp hạng chính toàn thời gian theo điểm rank (từ ghép trận nhanh) và bảng theo ngày của thử thách ngày; bỏ bảng tuần. & Must & S4 & BR-13, BR-20, BR-21, BR-23..25\\
+FR-15 & Huy hiệu thành tích. & Should & S5 & BR-23, BR-26\\
+\multicolumn{5}{@{}l}{\textit{Quản trị}}\\
+FR-16 & Dashboard số liệu (người dùng, trận, KPI), quản lý kho nhạc và bộ đề. & Must & S4--S5 & BR-27\\
+FR-17 & Quản lý người dùng, xử lý báo cáo vi phạm, quản lý từ cấm, xem nhật ký thao tác. & Must & S5 & BR-17, BR-28\\
+\multicolumn{5}{@{}l}{\textit{Nền tảng}}\\
+FR-18 & Giao diện tiếng Việt và tiếng Anh; responsive từ màn hình 360 px. & Must & S1--S6 & ---\\
+FR-19 & Cài đặt được như ứng dụng (PWA). & Should & S5 & ---\\
+\bottomrule
+\end{longtable}
+
+\section{Yêu cầu phi chức năng}
+
+Mười lăm yêu cầu phi chức năng (Bảng~\ref{tab:nfr}) đặt mục tiêu đo được và cách kiểm. NFR-01 đến NFR-09 lấy từ kế hoạch ban đầu; NFR-10 đến NFR-15 được bổ sung ngày 22/10/2026 theo tiêu chí trải nghiệm người chơi. Kết quả đo từng NFR được tổng hợp ở Chương~\ref{chap:testing}.
+
+\begin{longtable}{@{}L{1.5cm}L{2.6cm}L{7.3cm}L{3.1cm}@{}}
+\caption{Yêu cầu phi chức năng NFR-01 đến NFR-15 (nguồn: SRS mục 4)}\label{tab:nfr}\\
+\toprule
+\textbf{Mã} & \textbf{Nhóm} & \textbf{Mục tiêu} & \textbf{Kiểm bằng}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Mã} & \textbf{Nhóm} & \textbf{Mục tiêu} & \textbf{Kiểm bằng}\\
+\midrule
+\endhead
+NFR-01 & Tốc độ API & p95 < 300 ms & Actuator, k6\\
+NFR-02 & Độ trễ sự kiện & < 200 ms & k6 WebSocket\\
+NFR-03 & Tải & 20 phòng $\times$ 5 người cùng lúc trên 1 EC2 free tier; vượt ngưỡng thì mở rộng ở Phase 2 (P2-06) & QA-03\\
+NFR-04 & Phát nhạc & < 1 s sau khi vòng bắt đầu (tải trước) & E2E\\
+NFR-05 & Bảo mật & OWASP Top 10; HTTPS/WSS; RDS không public; secret ngoài mã nguồn & SEC-01\\
+NFR-06 & Tương thích & Chrome, Edge, Safari, Firefox bản mới; màn hình từ 360 px & Playwright\\
+NFR-07 & Công bằng & Đáp án, điểm, đồng hồ do server quyết; không lộ đáp án qua API hoặc WebSocket & Review, test tích hợp\\
+NFR-08 & Đồng thời & Trạng thái phòng chỉ đổi trong hàng đợi của phòng; lượt đoán sát giờ phân xử theo lúc server nhận so với mốc 45.000 ms & Test tích hợp\\
+NFR-09 & Chất lượng mã & Coverage domain $\ge$ 80\%; Spring Modulith không báo vi phạm ranh giới module & CI\\
+NFR-10 & Người mới vào chơi & Từ mở web đến nghe đoạn nhạc đầu tiên $\le$ 30 s, không cần đăng ký & $\ge$ 5 người mới trong beta\\
+NFR-11 & Vào phòng bằng link & Từ mở link mời đến thấy sảnh $\le$ 3 s (p95, 4G giả lập) & Playwright\\
+NFR-12 & Tải trang & LCP trang chủ $\le$ 2,5 s trên di động & Lighthouse\\
+NFR-13 & Dễ tiếp cận & Thao tác chính dùng được bằng bàn phím; tương phản đạt WCAG 2.1 AA & axe trong Playwright\\
+NFR-14 & Độ sẵn sàng & $\ge$ 99\% trong đợt beta 16/11--29/11 & UptimeRobot\\
+NFR-15 & Khôi phục & RTO $\le$ 1 giờ; RPO $\le$ 24 giờ khi khôi phục từ bản sao lưu RDS hằng ngày & Diễn tập trước beta\\
+\bottomrule
+\end{longtable}
+
+\section{Quy tắc nghiệp vụ}
+
+\subsection{Nguyên tắc và các quyết định của Product Owner}
+
+Bộ quy tắc BR-01 đến BR-29 là nguồn sự thật của nghiệp vụ. Bản đầu (17/10/2026) được chốt lại ngày 22/10/2026 theo ba nguyên tắc: không ai phải chờ vô ích; không thắng được bằng mẹo; làm được trong MVP. Sau đó có hai đợt thay đổi lớn do Product Owner quyết định:
+\begin{itemize}
+\item \textbf{Ngày 01/11/2026 (MEL-149), luật xếp hạng mới:} xếp hạng chỉ đến từ ghép trận nhanh 2--5 người; chơi đơn chỉ còn chế độ luyện tập; phòng tự tạo và thử thách ngày không tính rank; điểm rank cộng trừ theo bảng cố định, bắt đầu từ 0 và có sàn 0; rời trận hoặc mất kết nối quá 30 giây tính là hạng chót; khách không vào ghép trận; bỏ bảng xếp hạng tuần. Lý do: xếp hạng phải phản ánh trình độ đối kháng trực tiếp; chơi đơn và phòng riêng tự chọn được bài hoặc đối thủ nên dễ cày điểm.
+\item \textbf{Ngày 14/11/2026, bỏ voice chat:} FR-12, UC-23, BR-18, BR-19 hết hiệu lực; epic E08 (MEL-8) và các ticket MEL-80 đến MEL-83 bị hủy. Mã BR-18, BR-19 được giữ để không phải đánh số lại BR-20 đến BR-29.
+\end{itemize}
+
+\subsection{Tóm tắt bộ quy tắc}
+
+\begin{longtable}{@{}L{1.4cm}L{2.1cm}L{11.4cm}@{}}
+\caption{Tóm tắt quy tắc nghiệp vụ BR-01 đến BR-29 (nguồn: \texttt{02-business-rules.md} mục 4)}\label{tab:br}\\
+\toprule
+\textbf{Mã} & \textbf{Nhóm} & \textbf{Nội dung chính}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Mã} & \textbf{Nhóm} & \textbf{Nội dung chính}\\
+\midrule
+\endhead
+BR-01 & Vòng chơi & 5 mức nghe 2, 5, 10, 20, 30 giây tính từ đầu đoạn preview.\\
+BR-02 & Vòng chơi & Điểm cơ bản theo mức đoán đúng: 1.000 / 800 / 600 / 400 / 200.\\
+BR-03 & Vòng chơi & Nghe lại đoạn đang mở không giới hạn, không mất điểm.\\
+BR-04 & Vòng chơi & ``Nghe thêm'' hoặc đoán sai đều mở mức kế tiếp; ở mức 30 giây nút đổi thành ``Bỏ qua''; sai hoặc bỏ qua ở mức này thì vòng 0 điểm.\\
+BR-05 & Vòng chơi & Đáp án chọn từ ô gợi ý trên toàn kho; đúng khi tên bài trùng sau chuẩn hóa (bỏ dấu, viết thường, bỏ phần trong ngoặc và phần ghi phiên bản).\\
+BR-06 & Vòng chơi & Đúng ca sĩ chính nhưng sai bài: báo ``Đúng ca sĩ!'', vẫn tính là sai.\\
+BR-07 & Vòng chơi & Nhiều người: mỗi vòng tối đa 45 giây theo đồng hồ server; mỗi người tự mở mức; thưởng tốc độ $\max(0,\lfloor 200 \times t_{\text{còn lại}} / 45.000\rfloor)$; lượt đoán server nhận từ mốc 45.000 ms bị từ chối. Chơi đơn không giới hạn giờ; thử thách ngày trần 5 phút.\\
+BR-08 & Vòng chơi & Combo (trừ thử thách ngày): đúng ở mức 2 hoặc 5 giây thì nối chuỗi; vòng thứ 2 liên tiếp +10\%, từ vòng thứ 3 +20\% điểm cơ bản.\\
+BR-09 & Vòng chơi & Trận 5/10/15 vòng (mặc định 10), không lặp bài; bộ nhạc thiếu bài thì không cho bắt đầu và báo thiếu bao nhiêu.\\
+BR-10 & Vòng chơi & Thắng là tổng điểm cao nhất; hòa thì tổng thời gian trả lời đúng ít hơn thắng.\\
+BR-11 & Phòng & Phòng 2--5 người (cấu hình); mã 6 ký tự chữ in hoa và số, bỏ 0, O, 1, I, L; phòng riêng vào bằng mã hoặc link, phòng công khai hiện trong danh sách.\\
+BR-12 & Phòng & Phòng tự tạo: chủ phòng chọn bộ nhạc, số vòng, bắt đầu khi $\ge$ 2 người và tất cả sẵn sàng; mời người ra; chủ rời thì quyền chuyển cho người vào sớm nhất; hết trận về sảnh, giữ mã phòng.\\
+BR-13 & Phòng & Ghép trận nhanh là trận xếp hạng duy nhất, chỉ cho người đã đăng nhập; không có chủ phòng; đếm ngược 30 giây khi có người thứ 2; dưới 2 người thì dừng đếm; chờ 60 giây một mình thì gợi ý chế độ khác.\\
+BR-14 & Phòng & Mất kết nối giữ chỗ 30 giây, trận không dừng; quá 30 giây coi như rời phòng, tính hạng chót khi tính rank.\\
+BR-15 & Phòng & Không vào giữa trận: người đến muộn chờ ở sảnh; phòng trống quá 10 phút tự đóng.\\
+BR-16 & Giao tiếp & Chat tối đa 200 ký tự, 1 tin/giây; trong vòng, tin chứa tên bài đáp án bị chặn, chỉ người gửi thấy cảnh báo.\\
+BR-17 & Giao tiếp & Lọc từ cấm theo danh sách admin; chặn cả tin; biệt danh chứa từ cấm bị từ chối; người chơi báo cáo được tin vi phạm.\\
+BR-18, BR-19 & Giao tiếp & \textit{Đã bỏ ngày 14/11/2026} (voice chat).\\
+BR-20 & Tài khoản & Khách chơi đơn và phòng tự tạo; không vào ghép trận; không có tên trên bảng xếp hạng; dữ liệu khách không hoạt động 30 ngày bị xóa.\\
+BR-21 & Tài khoản & Đăng nhập Google/Facebook gộp lịch sử, thống kê, huy hiệu của khách; người dùng tự xóa tài khoản, lịch sử trận được ẩn danh.\\
+BR-22 & Tài khoản & Biệt danh 3--20 ký tự, không chứa từ cấm.\\
+BR-23 & Xếp hạng & Xếp hạng chỉ từ ghép trận nhanh; chơi đơn chỉ còn luyện tập; chơi đơn bỏ dở được giữ 30 phút rồi chuyển ABANDONED.\\
+BR-24 & Xếp hạng & Bảng xếp hạng chính theo điểm rank toàn thời gian; điểm rank bắt đầu từ 0, sàn 0; cộng trừ theo bảng cố định (Bảng~\ref{tab:rank}).\\
+BR-25 & Xếp hạng & Thử thách ngày: một bài chung, mỗi người một lượt, đổi bài lúc 00:00 giờ Việt Nam, trần 5 phút; chia sẻ chuỗi ô màu và nhãn mức, không lộ tên bài.\\
+BR-26 & Xếp hạng & Huy hiệu mở khóa tự động, không bị thu hồi.\\
+BR-27 & Quản trị & Bài lỗi preview bị vô hiệu hóa; lỗi giữa trận do server xác nhận thì thay bài khác, không ai bị trừ điểm.\\
+BR-28 & Quản trị & Tài khoản bị khóa không đăng nhập, không vào phòng; khóa được cả id khách; khóa phải nhập lý do; mọi thao tác admin ghi nhật ký.\\
+BR-29 & Quản trị & Sau mỗi vòng hiện nguồn nhạc và link nghe đầy đủ trên nền tảng gốc.\\
+\bottomrule
+\end{longtable}
+
+\subsection{Công thức tính điểm}
+
+Điểm một vòng (chỉ khi đoán đúng; sai hết lượt, bỏ qua hoặc hết giờ thì bằng 0) được tính theo công thức của BR-02, BR-07 và BR-08:
+\[
+\text{Điểm vòng} = \text{Điểm cơ bản} \times (1 + \text{hệ số combo}) + \text{Thưởng tốc độ},
+\]
+\[
+\text{Thưởng tốc độ} = \max\left(0, \left\lfloor \frac{200 \times t_{\text{còn lại}}}{45.000} \right\rfloor\right),\quad t_{\text{còn lại}} = 45.000 - (t_{\text{nhận}} - t_{\text{bắt đầu vòng}}),
+\]
+trong đó hệ số combo là 0\%, 10\% hoặc 20\%, thời gian tính bằng mili giây theo đồng hồ server, và thưởng tốc độ chỉ áp dụng cho trận nhiều người.
+
+\textit{Ví dụ:} người chơi đã đúng ở mức 2 giây ở vòng trước; vòng này đúng ở mức 5 giây khi đồng hồ còn 30.000 ms. Điểm cơ bản 800, combo vòng thứ 2 cho $800 \times 1{,}10 = 880$, thưởng tốc độ $\lfloor 200 \times 30.000 / 45.000 \rfloor = 133$, tổng điểm vòng là $1.013$.
+
+\begin{table}[htbp]
+\centering
+\caption{Bảng cộng trừ điểm rank ghép trận nhanh (nguồn: BR-24, mục 3.3)}\label{tab:rank}
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Số người} & \textbf{Hạng 1} & \textbf{Hạng 2} & \textbf{Hạng 3} & \textbf{Hạng 4} & \textbf{Hạng 5}\\
+\midrule
+2 người & +20 & $-$15 & --- & --- & ---\\
+3 người & +25 & 0 & $-$15 & --- & ---\\
+4 người & +30 & +10 & $-$10 & $-$20 & ---\\
+5 người & +30 & +15 & 0 & $-$10 & $-$20\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Điểm hiển thị là số thay đổi thực tế sau khi áp sàn 0. Ví dụ, người đang có 10 điểm rank về hạng 4 trong trận 4 người (bảng ghi $-20$) sẽ còn 0 điểm và thấy thay đổi $-10$.
+
+\section{Mô hình use case}
+
+\subsection{Danh mục và sơ đồ}
+
+Mô hình use case có 34 use case chia thành năm phân hệ: tài khoản (UC-01 đến UC-05), chơi đơn (UC-06 đến UC-11), chơi nhiều người và giao tiếp (UC-12 đến UC-22), xếp hạng và tiến trình (UC-24, UC-25), quản trị (UC-26 đến UC-32), cộng hai use case nền tảng (UC-33 đổi ngôn ngữ, UC-34 cài PWA). UC-23 (voice) đã bỏ cùng FR-12. Mười bốn use case mang nghiệp vụ đặc thù được đặc tả chi tiết: UC-01, 02, 07, 08, 10, 12, 13, 15, 17, 18, 21, 24, 28, 30. Hình~\ref{fig:uc-overview} là sơ đồ tổng quát.
+
+\meloofig[0.78\textheight]{usecase/uc-00-tong-quat}{Sơ đồ use case tổng quát của Meloo}{fig:uc-overview}
+
+\meloofig[0.30\textheight]{usecase/uc-02-choi-don}{Sơ đồ use case phân hệ chơi đơn}{fig:uc-solo}
+
+\meloofig[0.45\textheight]{usecase/uc-03-nhieu-nguoi}{Sơ đồ use case phân hệ chơi nhiều người và giao tiếp}{fig:uc-multi}
+
+\meloofig[0.42\textheight]{usecase/uc-05-quan-tri}{Sơ đồ use case phân hệ quản trị}{fig:uc-admin}
+
+\subsection{Đặc tả mẫu: UC-08 Đoán bài hát trong vòng}
+
+UC-08 được tách riêng vì cùng một vòng chơi được dùng ở chơi đơn, thử thách ngày và trận nhiều người; luật chấm điểm và chống lộ đáp án chỉ mô tả một lần (quan hệ include).
+\begin{itemize}
+\item \textbf{Tác nhân:} Khách (người chơi đang ở trong vòng); tác nhân phụ là Hệ thống API nhạc.
+\item \textbf{Tiền điều kiện:} một vòng đã bắt đầu từ UC-07, UC-10 hoặc UC-18; người chơi ở mức nghe 2 giây.
+\item \textbf{Luồng chính:} (1) hệ thống cấp đoạn nghe của mức hiện tại qua token mờ, URL không chứa id hay tên bài; (2) người chơi nghe, nghe lại không giới hạn; (3) gõ tên bài vào ô gợi ý tìm trên toàn kho (UC-06); (4) chọn bài và gửi lượt đoán; (5) server chuẩn hóa và so khớp; (6) trùng khớp thì tính điểm vòng; (7) đáp án chỉ hiện sau khi vòng kết thúc.
+\item \textbf{Luồng phụ:} ``Nghe thêm'' mở mức kế tiếp (UC-09); ở mức 30 giây nút thành ``Bỏ qua''; đoán sai thì mở mức kế tiếp; đúng ca sĩ nhưng sai bài thì báo ``Đúng ca sĩ!''; trận nhiều người từ chối lượt đoán server nhận từ mốc 45.000 ms; đoạn nhạc lỗi do server xác nhận thì thay bài, không trừ điểm.
+\item \textbf{Yêu cầu liên quan:} FR-06, FR-07, NFR-04, NFR-07; quy tắc BR-01 đến BR-08, BR-27.
+\end{itemize}
+
+\subsection{Truy vết yêu cầu}
+
+Bảng truy vết FR $\leftrightarrow$ UC (\code{docs/srs/usecases/00-tong-quan.md} mục 4) bảo đảm mọi FR đều có ít nhất một use case; FR-12 không còn use case sau khi bị bỏ. Bộ kịch bản UAT ở Chương~\ref{chap:beta} được dựng từ chính bảng truy vết này, nên mỗi FR còn hiệu lực đều có kịch bản kiểm thử chấp nhận tương ứng.
+
+\begin{table}[htbp]
+\centering
+\caption{Truy vết FR $\leftrightarrow$ use case (nguồn: \texttt{usecases/00-tong-quan.md} mục 4)}\label{tab:fr-uc}
+\small
+\begin{tabularx}{\linewidth}{@{}L{1.4cm}L{2.2cm}Y@{}}
+\toprule
+\textbf{FR} & \textbf{Ưu tiên} & \textbf{Use case}\\
+\midrule
+FR-01 & Must & UC-01\\
+FR-02 & Must & UC-02, UC-03\\
+FR-03 & Should & UC-02 (Facebook), UC-05\\
+FR-04 & Must & UC-02, UC-04\\
+FR-05, FR-06 & Must & UC-27, UC-28; UC-06, UC-08\\
+FR-07 & Must & UC-07, UC-08, UC-09\\
+FR-08 & Should & UC-10, UC-11\\
+FR-09 & Must & UC-12, UC-13, UC-16, UC-17, UC-18, UC-19, UC-20\\
+FR-10 & Must & UC-14, UC-15, UC-20\\
+FR-11 & Must & UC-21, UC-22\\
+FR-12 & Won't & --- (đã bỏ 14/11/2026)\\
+FR-13, FR-14 & Must & UC-04, UC-07, UC-10, UC-18; UC-07, UC-10, UC-24\\
+FR-15 & Should & UC-25\\
+FR-16, FR-17 & Must & UC-26, UC-28; UC-29, UC-30, UC-31, UC-32\\
+FR-18, FR-19 & Must, Should & UC-33; UC-34\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Nhận xét về tính nhất quán của đặc tả}
+
+Trong quá trình tổng hợp, báo cáo ghi nhận một điểm chưa đồng bộ: danh mục use case (\code{usecases/00-tong-quan.md} mục 3) vẫn mô tả UC-07 là ``Chơi luyện tập (Xếp hạng bộ chuẩn hoặc Luyện tập tự chọn bộ lọc)'' và mục 5 vẫn giữ quyết định ngày 22/10/2026 cho phép chơi đơn bộ chuẩn tính xếp hạng. Quyết định này đã được thay thế bởi luật xếp hạng ngày 01/11/2026 (BR-23: chơi đơn chỉ còn chế độ luyện tập), và đặc tả chi tiết UC-07 trong \code{02-choi-don.md} đã ghi đúng luật mới. Báo cáo dùng BR-23 làm căn cứ; dòng danh mục cũ cần được cập nhật ở một ticket tài liệu riêng.
+
+Ngoài ra, ADR-003 về nguồn nhạc vẫn ở trạng thái ``Đề xuất'' vì tài liệu pháp lý LEG-02 kết luận ``Chưa được phép'' dùng preview Deezer cho beta công khai. Ngày 28/10/2026, Product Owner quyết định vẫn dùng Deezer cho beta phi thương mại và tự chấp nhận rủi ro (SRS mục 2.2 và 6). Rủi ro này được phân tích ở Chương~\ref{chap:business}.

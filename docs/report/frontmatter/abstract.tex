@@ -1,0 +1,16 @@
+\chapter*{Tóm tắt}
+\addcontentsline{toc}{chapter}{Tóm tắt}
+\thispagestyle{plain}
+Meloo là web game đoán tên bài hát cho nhóm bạn người Việt. Mỗi vòng, người chơi nghe đoạn đầu của bản preview 30 giây, mở dần theo năm mức 2, 5, 10, 20 và 30 giây; đoán đúng càng sớm thì điểm càng cao (1.000 đến 200 điểm). Sản phẩm có chơi đơn luyện tập, thử thách hằng ngày, phòng riêng hoặc công khai cho 2 đến 5 người chơi theo thời gian thực, ghép trận nhanh tính điểm rank, chat chữ có chặn lộ đáp án, bảng xếp hạng, huy hiệu và phân hệ quản trị. Người chơi vào ngay bằng một đường link, không bắt buộc tạo tài khoản.
+
+Bài toán xuất phát từ khoảng trống quan sát được: các game đoán nhạc phổ biến hoặc không có tiếng Việt và nhạc Việt, hoặc phải cài ứng dụng, hoặc chỉ chơi một mình. Báo cáo trình bày bốn giả thuyết H1 đến H4 với ngưỡng kiểm chứng chốt trước ngày 19/10/2026, phân tích sáu đối thủ, đặc tả 19 yêu cầu chức năng, 15 yêu cầu phi chức năng, 29 quy tắc nghiệp vụ và 34 use case.
+
+Về kỹ thuật, hệ thống dùng kiến trúc modular monolith (Java 21, Spring Boot 4.1.1, Spring Modulith) với chín module nghiệp vụ và một module dùng chung, giao tiếp thời gian thực bằng STOMP qua WebSocket, hợp đồng API-first (OpenAPI 3.1, AsyncAPI 3), frontend React 19 và TypeScript, cơ sở dữ liệu PostgreSQL 17 quản lý bằng 14 migration Flyway. Server là trọng tài: đáp án, điểm và đồng hồ do backend quyết định; đoạn nhạc được cấp qua token HMAC hết hạn sau hai phút; mỗi phòng xử lý lệnh tuần tự trong một hàng đợi riêng. Hệ thống được triển khai trên AWS EC2 và RDS (backend), Vercel (frontend).
+
+Quy trình phát triển gồm bảy sprint một tuần (S0 đến S6), quản lý trên Jira, CI/CD bằng GitHub Actions, với một người làm Product Owner kiêm Tech Lead điều phối các trợ lý lập trình AI theo luật một ticket, một worktree, một Pull Request và review chéo bắt buộc. Kết quả kiểm thử trên \code{main}: 851/851 ca Maven đạt, độ phủ dòng các lớp domain 96,98\%; 753/753 ca Vitest đạt, độ phủ dòng frontend 85,05\%; 16/19 ca chạy trong trình duyệt đạt. Kiểm thử tải trên máy local đạt 20 phòng $\times$ 5 người với 0 lỗi; phép đo trên EC2 chưa thực hiện. Rà soát bảo mật OWASP xác nhận 9 lỗi (0 Critical, 2 High, 3 Medium, 4 Low) và bác bỏ 17 nghi vấn.
+
+Báo cáo tách rõ kết quả kỹ thuật đã kiểm chứng với phần còn chờ số liệu thực tế. Tại thời điểm soạn báo cáo, khảo sát nhu cầu, beta công khai và UAT chưa có số liệu trong kho mã nguồn; tài liệu beta kín hiện có là dữ liệu mô phỏng nên không được dùng làm bằng chứng. Kế hoạch khởi nghiệp theo mô hình freemium kèm gói Host và bài hát tài trợ ước tính chi phí cố định khoảng 1,30 triệu đồng mỗi tháng khi hết free tier, với điều kiện tiên quyết là có nguồn nhạc được cấp phép thương mại.
+
+\vspace{6pt}
+\noindent\textbf{Từ khóa:} web game, đoán tên bài hát, thời gian thực, Spring Modulith, STOMP, API-first, trợ lý lập trình AI.
+\clearpage

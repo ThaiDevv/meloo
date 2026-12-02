@@ -1,0 +1,82 @@
+\chapter{Truy vết nguồn số liệu}\label{app:trace}
+
+Bảng~\ref{tab:trace} liệt kê nguồn của các số liệu chính trong báo cáo. Mọi đường dẫn tính từ gốc kho mã \url{https://github.com/ThaiDevv/meloo} tại commit \code{1081c2e}.
+
+\begin{longtable}{@{}L{6.3cm}L{8.6cm}@{}}
+\caption{Nguồn các số liệu chính}\label{tab:trace}\\
+\toprule
+\textbf{Số liệu} & \textbf{Tài liệu nguồn}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Số liệu} & \textbf{Tài liệu nguồn}\\
+\midrule
+\endhead
+75\% nghe nhạc mỗi ngày, 93\% trên điện thoại; tỷ lệ nền tảng & \code{docs/business/01-problem.md} mục 2, nguồn [S1]\\
+Heardle khoảng 69 triệu lượt truy cập tháng 3/2022 & \code{docs/business/01-problem.md} mục 2, nguồn [S3]\\
+Giả thuyết H1--H4, ngưỡng, persona, KPI & \code{docs/business/01-problem.md} mục 4, 5, 7\\
+Bảng so sánh sáu đối thủ & \code{docs/business/02-competitors.md} mục 2, 3\\
+Câu khảo sát K1--K12, tình trạng số liệu & \code{docs/business/03-survey.md} mục 1--3, 7\\
+Nhãn mô phỏng của beta kín, form F1--F5 & \code{docs/business/04-beta-feedback.md} đầu tài liệu, mục 1, 3\\
+19 FR, 15 NFR & \code{docs/srs/01-srs.md} mục 3, 4\\
+BR-01..BR-29, công thức điểm, bảng điểm rank & \code{docs/srs/02-business-rules.md} mục 2.4, 2.5, 3, 4\\
+6 tác nhân, 34 use case, truy vết FR--UC & \code{docs/srs/usecases/00-tong-quan.md} mục 1, 3, 4\\
+Kiến trúc C4, module, chiến thuật NFR & \code{docs/architecture/01-architecture.md} mục 2--5\\
+Tám ADR & \code{docs/architecture/adr/ADR-001} đến \code{ADR-008}\\
+Nguyên tắc dữ liệu, không khóa ngoại chéo module & \code{docs/architecture/data/01-mo-hinh-du-lieu.md} mục 5\\
+14 migration, 25 bảng & \code{backend/src/main/resources/db/migration/V1}--\code{V14}\\
+Spring Boot 4.1.1, Java 21, Spring Modulith 2.1.1 & \code{backend/pom.xml}\\
+React 19, TypeScript 6, Vite 8, Tailwind 4 & \code{frontend/package.json}\\
+66 operation REST, 19 destination STOMP & \code{docs/security/review.md} mục 1.1, 1.2\\
+Sprint S0--S6, 150 issue, MoSCoW & \code{docs/process/01-project-plan.md} mục 2, 4, 5\\
+Vai trò, DoR, DoD, xử lý bất đồng & \code{AGENTS.md}; \code{docs/process/02-working-process.md} mục 1, 2, 6\\
+Năm workflow CI/CD & \code{.github/workflows/}\\
+Hạ tầng EC2, RDS, Vercel, Cloudflare & \code{infra/README.md}; \code{docs/runbooks/aws-setup.md}\\
+851/851 Maven, 753/753 Vitest, 16/19 trình duyệt, độ phủ & \code{docs/test/02-test-report.md} mục 2\\
+Kiểm thử tải k6 & \code{docs/test/03-load-test.md}; \code{docs/test/02-test-report.md} mục 3\\
+LCP 0,46 s và 3,1 s; NFR-04 dưới 350 ms & \code{docs/test/01-test-plan.md} mục 6, 7\\
+Mười kịch bản UAT & \code{docs/test/04-uat.md} mục 1--2\\
+9 lỗi OWASP (0/2/3/4), 17 nghi vấn bác bỏ & \code{docs/security/review.md} mục 0, 4, 5\\
+Lỗi đã sửa, lỗi tồn đọng & \code{docs/test/02-test-report.md} mục 6, 7\\
+Mô hình kinh doanh, giá, chi phí, hòa vốn & \code{docs/business/06-business-plan.md} mục 2--8\\
+135 commit, 134 PR hợp nhất, tag \code{v0.1.0} & \code{git log origin/main}, \code{gh pr list --state merged}, \code{git tag} (đo ngày 03/12/2026)\\
+\bottomrule
+\end{longtable}
+
+\chapter{Danh sách nội dung chờ Thái hoàn thiện}\label{app:pending}
+
+Các nội dung dưới đây được đánh dấu bằng chữ đỏ trong báo cáo. Đây là thông tin không có trong kho mã nguồn hoặc là số liệu người dùng thật chưa thu thập; báo cáo không tự điền để tránh sai lệch.
+
+\begin{longtable}{@{}L{4.2cm}L{6.4cm}L{4.3cm}@{}}
+\caption{Danh sách nội dung chờ điền trước khi nộp}\label{tab:pending}\\
+\toprule
+\textbf{Vị trí} & \textbf{Nội dung cần điền} & \textbf{Nguồn}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Vị trí} & \textbf{Nội dung cần điền} & \textbf{Nguồn}\\
+\midrule
+\endhead
+Trang bìa, lời cam đoan, lời cảm ơn & Cơ quan chủ quản, tên trường, khoa, logo, tên và mã học phần, giảng viên hướng dẫn, MSSV, lớp, địa danh & Thông tin học phần\\
+Chương~\ref{chap:survey}, Bảng~\ref{tab:survey-results} & Số phản hồi hợp lệ và tỷ lệ K1--K12 cho H1--H4 & Bản xuất Google Form\\
+Chương~\ref{chap:process} & Trạng thái cuối của 136 ticket; ảnh board hoặc burndown (tùy chọn) & Jira\\
+Chương~\ref{chap:testing}, Bảng~\ref{tab:load}, \ref{tab:nfr-status} & Kết quả k6 trên EC2; độ sẵn sàng NFR-14 & k6, UptimeRobot\\
+Chương~\ref{chap:beta}, Bảng~\ref{tab:beta-closed} & Kết quả beta kín thật (F1--F5, quan sát, lỗi) & Google Form, ghi chú quan sát\\
+Chương~\ref{chap:beta}, Bảng~\ref{tab:kpi} & KPI beta công khai & Dashboard admin\\
+Chương~\ref{chap:beta}, Bảng~\ref{tab:uat} & Kết quả UAT-01..UAT-10, NFR-10, CSAT, NPS, lỗi & Biểu mẫu QA-04\\
+Chương~\ref{chap:beta}, cuối chương & Nhận xét kết quả beta, giả thuyết xác nhận hoặc bác bỏ & Sau khi có số liệu\\
+Chương~\ref{chap:business} & Phân bố K11 để áp quy tắc giá & Bản xuất Google Form\\
+Chương~\ref{chap:conclusion}, Bảng~\ref{tab:objectives} và mục~\ref{sec:open-issues} & Kết luận H1--H4, KPI; trạng thái vá lỗi tại ngày nộp & Tổng hợp từ các mục trên, PR vá lỗi\\
+\bottomrule
+\end{longtable}
+
+\chapter{Biên dịch lại báo cáo}\label{app:build}
+
+Mã nguồn LaTeX nằm trong \code{docs/report/}: \code{main.tex} (tệp gốc), \code{preamble.tex} (định dạng), \code{frontmatter/}, \code{chapters/} (chín chương) và \code{backmatter/}. Hình được lấy trực tiếp từ \code{docs/uml/} và \code{docs/architecture/data/} nên luôn khớp với bản thiết kế trong kho mã. Lệnh biên dịch:
+
+\begin{lstlisting}[language=bash]
+cd docs/report
+./build.sh            # ghi ra docs/submissions/MELOO-Bao-cao-cuoi-ky.pdf
+\end{lstlisting}
+
+Script chạy \code{xelatex} ba lượt trong một thư mục tạm, dừng nếu còn tham chiếu chưa phân giải, rồi chỉ chép tệp PDF vào \code{docs/submissions/}. Font chính là Times New Roman nếu máy có, nếu không thì dùng Liberation Serif có cùng kích thước ký tự.

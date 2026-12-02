@@ -1,6 +1,6 @@
 import { act, cleanup, render, screen } from '@testing-library/react'
 import { RouterProvider, createMemoryRouter } from 'react-router-dom'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { Providers } from './providers'
 import { appRoutes } from './routes'
 import { useSessionStore } from '@/shared/session/store'
@@ -129,5 +129,17 @@ describe('app routes', () => {
     ).not.toHaveLength(0)
     expect(screen.queryByTestId('placeholder')).not.toBeInTheDocument()
     expect(guest.state.location.pathname).toBe('/profile')
+  })
+
+  it('starts each newly opened page at the top instead of keeping the old scroll position', async () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    const router = renderAt('/')
+    await screen.findByRole('heading', { level: 1, name: 'Nghe ít. Đoán nhanh.' })
+    scrollTo.mockClear()
+
+    await act(() => router.navigate('/leaderboard'))
+
+    expect(scrollTo).toHaveBeenCalledWith(0, 0)
+    scrollTo.mockRestore()
   })
 })

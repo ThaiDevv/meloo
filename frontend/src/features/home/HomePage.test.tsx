@@ -46,14 +46,6 @@ describe('HomePage', () => {
       'href',
       '/quick-match',
     )
-    expect(within(modes).getByRole('link', { name: /Phòng có sẵn/ })).toHaveAttribute(
-      'href',
-      '/rooms',
-    )
-    expect(within(modes).getByRole('link', { name: /Bảng xếp hạng/ })).toHaveAttribute(
-      'href',
-      '/leaderboard',
-    )
     expect(within(modes).queryByText('Sắp có')).not.toBeInTheDocument()
   })
 
@@ -93,15 +85,13 @@ describe('HomePage', () => {
     for (const counter of container.querySelectorAll('.mh-roll')) {
       expect(counter.closest('[aria-hidden="true"]')).not.toBeNull()
     }
-    // Only the real links are focusable: the hero action, the solo tile, and the daily, room, quick match, open rooms and leaderboard entries.
+    // Only the real links are focusable: the hero action, the solo tile, and and the daily, room and quick match entries.
     expect(screen.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
       '/solo',
       '/solo',
       '/daily',
       '/rooms/new',
       '/quick-match',
-      '/rooms',
-      '/leaderboard',
     ])
   })
 

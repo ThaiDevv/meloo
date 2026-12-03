@@ -1,7 +1,5 @@
 \chapter{Kiểm thử và bảo mật}\label{chap:testing}
 
-Chương này tổng hợp chiến lược kiểm thử (QA-01, \code{docs/test/01-test-plan.md}), kết quả kiểm thử tự động và kiểm thử tải trong báo cáo kiểm thử tổng hợp (DOC-06, \code{docs/test/02-test-report.md}; QA-03, \code{docs/test/03-load-test.md}) và kết quả rà soát bảo mật OWASP (SEC-01, \code{docs/security/review.md}). Số liệu kiểm thử tự động được đo trên nhánh \code{main} tại commit \code{646ded0} (03/12/2026); số liệu bảo mật đo trên commit \code{c86d473}. Kho mã nguồn ở chế độ công khai nên chương này chỉ trình bày lỗi bảo mật ở mức phòng thủ (nguyên nhân gốc, tác động, hướng khắc phục), không đưa bước tái hiện hay dữ liệu khai thác.
-
 \section{Chiến lược kiểm thử}
 
 Kế hoạch kiểm thử đặt bốn mục tiêu: dựng lưới an toàn tự động cho các luồng cốt lõi; bảo đảm nguyên tắc server là trọng tài và không lộ đáp án; đo độc lập 15 NFR; và chạy kiểm thử liên tục trong CI để chặn hồi quy. Bảng~\ref{tab:test-levels} mô tả các cấp độ kiểm thử.

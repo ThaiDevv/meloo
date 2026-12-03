@@ -83,7 +83,7 @@ Kế hoạch dự án (PM-09 mục 1.2) đặt ba nhóm mục tiêu:
 \begin{itemize}
 \item \textbf{Mục tiêu sản phẩm:} xây dựng web game đoán nhạc thời gian thực, giao diện tiếng Việt, vào phòng bằng một link, phòng 2 đến 5 người và chat văn bản.
 \item \textbf{Mục tiêu kỹ thuật:} kiến trúc hướng module (Spring Modulith) với STOMP qua WebSocket trên Java 21, Spring Boot 4.x và React, TypeScript; server là trọng tài độc quyền, bảo vệ đáp án bằng token âm thanh HMAC hết hạn ngắn.
-\item \textbf{Mục tiêu học phần và quy trình:} vận hành mô hình một người (Product Owner kiêm Tech Lead) phối hợp với các trợ lý lập trình AI theo quy trình Scrum, kiểm soát chất lượng bằng CI/CD và hợp đồng API-first.
+\item \textbf{Mục tiêu học phần và quy trình:} vận hành quy trình Scrum với vai trò Product Owner kiêm Tech Lead, kiểm soát chất lượng bằng CI/CD và hợp đồng API-first.
 \end{itemize}
 
 Bên cạnh đó, đồ án đặt năm KPI để chứng minh có người dùng thật: tối thiểu 50 phản hồi khảo sát (đo ngày 08/11/2026), 30 tài khoản đăng ký, 100 trận đã chơi, 30\% người chơi quay lại ít nhất hai ngày khác nhau và điểm hài lòng CSAT từ 4,0 trở lên (đo ngày 29/11/2026). Kết quả đối chiếu các mục tiêu này được trình bày ở Chương~\ref{chap:conclusion}.
@@ -100,7 +100,7 @@ Theo SRS (\code{docs/srs/01-srs.md} mục 1.3), phạm vi MVP gồm các yêu c�
 
 \section{Phương pháp thực hiện}
 
-Đồ án đi theo hướng phát triển tinh gọn: phát biểu bài toán thành giả thuyết, đặt ngưỡng kiểm chứng trước, xây MVP rồi đo bằng dữ liệu thật. Về kỹ thuật phần mềm, đồ án áp dụng quy trình Scrum với sprint một tuần \cite{scrumguide2020}, phân loại phạm vi theo MoSCoW, thiết kế hợp đồng API trước khi lập trình, ghi quyết định kiến trúc bằng ADR và mô hình hóa kiến trúc theo C4 \cite{c4model}. Phần lớn mã nguồn và tài liệu được các trợ lý lập trình AI soạn dưới sự điều phối và duyệt của sinh viên; quy trình kiểm soát chất lượng tương ứng được trình bày ở Chương~\ref{chap:process}.
+Đồ án đi theo hướng phát triển tinh gọn: phát biểu bài toán thành giả thuyết, đặt ngưỡng kiểm chứng trước, xây MVP rồi đo bằng dữ liệu thật. Về kỹ thuật phần mềm, đồ án áp dụng quy trình Scrum với sprint một tuần \cite{scrumguide2020}, phân loại phạm vi theo MoSCoW, thiết kế hợp đồng API trước khi lập trình, ghi quyết định kiến trúc bằng ADR và mô hình hóa kiến trúc theo C4 \cite{c4model}. Quy trình kiểm soát chất lượng được trình bày ở Chương~\ref{chap:process}.
 
 \section{Cấu trúc báo cáo}
 
@@ -109,7 +109,7 @@ Ngoài chương này, báo cáo gồm tám chương:
 \item Chương~\ref{chap:survey} phân tích đối thủ, thiết kế khảo sát và trình bày trung thực tình trạng số liệu khảo sát.
 \item Chương~\ref{chap:srs} đặc tả yêu cầu: tác nhân, FR, NFR, BR, use case và các thay đổi phạm vi.
 \item Chương~\ref{chap:design} trình bày thiết kế kiến trúc C4, tám ADR, các sơ đồ UML và cơ sở dữ liệu.
-\item Chương~\ref{chap:process} mô tả quy trình phát triển, CI/CD, hạ tầng và cách phối hợp với trợ lý AI.
+\item Chương~\ref{chap:process} mô tả quy trình phát triển, CI/CD, hạ tầng và các cơ chế kiểm soát chất lượng.
 \item Chương~\ref{chap:testing} tổng hợp kết quả kiểm thử tự động, kiểm thử tải và rà soát bảo mật.
 \item Chương~\ref{chap:beta} tách kết quả kỹ thuật đã kiểm chứng với số liệu beta và UAT còn chờ.
 \item Chương~\ref{chap:business} trình bày kế hoạch khởi nghiệp.

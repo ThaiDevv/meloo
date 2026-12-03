@@ -4,7 +4,7 @@ Chương này đánh giá sản phẩm theo hai lớp bằng chứng có độ t
 
 \section{Nguyên tắc trình bày số liệu}
 
-Tài liệu beta kín hiện có mở đầu bằng cảnh báo rằng toàn bộ người tham gia, câu trả lời, số liệu, nhật ký trận và lỗi trong tài liệu là \emph{kịch bản mô phỏng} do trợ lý soạn để hoàn thiện biểu mẫu theo quyết định của Thái ngày 05/11/2026, ``không phải bằng chứng người dùng thật và không được dùng để kết luận KPI hay giả thuyết sản phẩm''. Tài liệu UAT có đủ mười kịch bản và biểu mẫu nhưng ghi rõ đợt UAT \emph{chờ thực hiện}. Vì vậy báo cáo tuân theo ba quy tắc:
+Tài liệu beta kín hiện có mở đầu bằng cảnh báo rằng toàn bộ người tham gia, câu trả lời, số liệu, nhật ký trận và lỗi trong tài liệu là \emph{kịch bản mô phỏng} được soạn để hoàn thiện biểu mẫu theo quyết định của Thái ngày 05/11/2026, ``không phải bằng chứng người dùng thật và không được dùng để kết luận KPI hay giả thuyết sản phẩm''. Tài liệu UAT có đủ mười kịch bản và biểu mẫu nhưng ghi rõ đợt UAT \emph{chờ thực hiện}. Vì vậy báo cáo tuân theo ba quy tắc:
 \begin{enumerate}
 \item Không trích bất kỳ con số nào từ phần có nhãn mô phỏng (ví dụ điểm trung bình F1, F2, F5 trong bảng mô phỏng) như kết quả beta.
 \item Mọi ô cần số liệu người dùng thật được để trống với nhãn \pending{[CHỜ ĐIỀN SỐ LIỆU BETA/UAT THỰC TẾ]} để Thái điền từ nguồn gốc (Google Form, dashboard admin, UptimeRobot) trước khi nộp.
@@ -48,7 +48,7 @@ FR-19 & PWA & \#125 & Cài đặt trên thiết bị thật chuyển sang UAT.\\
 \bottomrule
 \end{longtable}
 
-Như vậy, mọi FR còn hiệu lực đều đã có mã nguồn trên \code{main}. Mức hoàn thành ở đây chỉ nghĩa là tính năng đã được hợp nhất qua review chéo và CI; tính đúng đắn với người dùng thật còn chờ UAT.
+Như vậy, mọi FR còn hiệu lực đều đã có mã nguồn trên \code{main}. Mức hoàn thành ở đây chỉ nghĩa là tính năng đã được hợp nhất qua review và CI; tính đúng đắn với người dùng thật còn chờ UAT.
 
 \subsection{Những gì đã chứng minh được bằng kỹ thuật}
 

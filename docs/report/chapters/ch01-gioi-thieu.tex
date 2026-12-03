@@ -1,0 +1,115 @@
+\chapter{Giới thiệu và phát biểu bài toán}\label{chap:intro}
+
+\section{Bối cảnh}
+
+Nghe nhạc là thói quen hằng ngày của người Việt. Theo khảo sát của Q\&Me được Việt Báo dẫn lại ngày 11/03/2026, 75\% người Việt nghe nhạc mỗi ngày và 93\% nghe trên điện thoại \cite{vietbao2026}. Cùng nguồn này dẫn báo cáo \textit{The Connected Consumer} quý 4/2025 của Decision Lab về tỷ lệ người dùng các nền tảng nghe nhạc: YouTube 74\%, Zing MP3 45\%, TikTok 32\%, Spotify 27\% \cite{vietbao2026}. Ở các nền tảng này, nghe nhạc là hoạt động cá nhân và thụ động: không có thử thách, không có người để so tài.
+
+Thể loại game đoán nhạc đã chứng minh sức hút. Heardle, phiên bản âm nhạc của Wordle, đạt khoảng 69 triệu lượt truy cập trong tháng 3/2022 \cite{dotla2023}. Spotify mua Heardle vào tháng 7/2022, sau đó đóng cửa trò chơi từ ngày 05/05/2023 để tập trung vào các tính năng khám phá nhạc khác \cite{nine2five2023,wiki-heardle}. Tuy vậy, các game đoán nhạc phổ biến hiện nay gần như không phục vụ người Việt: SongTrivia có phòng chơi realtime nhưng không có giao diện tiếng Việt \cite{songtrivia-about}; SongPop hỗ trợ 17 ngôn ngữ nhưng không có tiếng Việt và chỉ chơi qua ứng dụng di động \cite{songpop-appstore}; một số trang có giao diện tiếng Việt thì chỉ cho chơi một mình, chọn một trong bốn đáp án với nhạc quốc tế \cite{musci}. Phân tích đầy đủ sáu đối thủ được trình bày ở Chương~\ref{chap:survey}.
+
+Lưu ý về nguồn số liệu: các con số thị trường trên là số liệu thứ cấp qua một bài báo tổng hợp. Tài liệu BIZ-02 đã ghi nhận việc cần làm là tìm báo cáo gốc của Decision Lab và Q\&Me để trích trực tiếp. Các số liệu này cho thấy nhu cầu nghe nhạc và sức hút của thể loại, nhưng không chứng minh người Việt cần đúng sản phẩm Meloo; điều đó phải được kiểm chứng bằng khảo sát và dữ liệu sử dụng thật (Mục~\ref{sec:hypotheses}).
+
+\section{Phát biểu bài toán}
+
+Bài toán được phát biểu theo dạng khách hàng, vấn đề, hệ quả và giải pháp, giữ nguyên nội dung đã duyệt ở BIZ-02:
+
+\begin{itemize}
+\item \textbf{Đối tượng:} nhóm bạn trẻ người Việt (sinh viên, đồng nghiệp) muốn có một hoạt động online ngắn để chơi cùng nhau vào buổi tối hoặc giờ nghỉ.
+\item \textbf{Vấn đề:} các game đoán nhạc có sẵn hoặc không có nhạc Việt và tiếng Việt, hoặc phải cài ứng dụng và đăng ký, hoặc chỉ chơi một mình. Muốn chơi cùng nhau, nhóm bạn phải ghép một game nước ngoài với Discord hoặc Messenger để trò chuyện.
+\item \textbf{Hệ quả (giả thuyết):} thời gian rủ nhau, cài đặt và hướng dẫn có thể dài gần bằng chính ván chơi 10 phút; người không rành công nghệ dễ bỏ cuộc; nội dung lại không phải nhạc họ thuộc.
+\item \textbf{Giải pháp đề xuất:} phòng chơi realtime mở bằng link, chơi không cần tài khoản, có sẵn chat chữ, kho nhạc Việt và quốc tế phân loại rõ, cơ chế nghe mở dần năm mức để người thuộc bài được thưởng điểm cao hơn.
+\end{itemize}
+
+Phần đối tượng và vấn đề là \emph{giả thuyết}, không phải sự thật đã được chứng minh. Đây là lựa chọn phương pháp có chủ đích: đồ án coi việc kiểm chứng giả thuyết là một phần của sản phẩm, thay vì mặc định bài toán đúng từ đầu.
+
+\section{Giả thuyết và tiêu chí kiểm chứng}\label{sec:hypotheses}
+
+Bảng~\ref{tab:hypotheses} liệt kê bốn giả thuyết vấn đề và ngưỡng xác nhận. Các ngưỡng được chốt ngày 19/10/2026, trước khi phát khảo sát, và không được chỉnh sau khi có phản hồi để kết luận không bị điều chỉnh theo số liệu. Riêng H3 đổi điều kiện ``hoặc'' thành ``và'' theo review PR \#2, cũng trước ngày phát khảo sát.
+
+\begin{table}[htbp]
+\centering
+\caption{Bốn giả thuyết vấn đề và ngưỡng xác nhận (nguồn: BIZ-02 mục 4)}\label{tab:hypotheses}
+\small
+\begin{tabularx}{\linewidth}{@{}L{0.9cm}YL{5.6cm}@{}}
+\toprule
+\textbf{Mã} & \textbf{Giả thuyết} & \textbf{Xác nhận khi}\\
+\midrule
+H1 & Nhóm bạn thiếu một hoạt động online ngắn, vào ngay; rào cản lớn nhất là phải cài ứng dụng hoặc đăng ký. & $\ge$ 50\% chơi cùng bạn bè từ 1 lần/tháng (K1) \textbf{và} $\ge$ 40\% chọn rào cản cài app/đăng ký hoặc mất thời gian rủ/hướng dẫn (K3).\\
+H2 & Người chơi muốn đoán nhạc Việt với giao diện tiếng Việt; game hiện có không đáp ứng. & $\ge$ 60\% chọn V-pop (K5) \textbf{và} trong nhóm từng chơi, $\ge$ 40\% chọn ``ít nhạc Việt'' hoặc ``không có tiếng Việt'' (K6).\\
+H3 & Người nghe nhạc thích thử thách ngắn hằng ngày và khoe kết quả (hiệu ứng Wordle/Heardle). & $\ge$ 30\% chơi mini-game hằng ngày (K7) \textbf{và} $\ge$ 40\% từng chia sẻ kết quả (K8).\\
+H4 & Người tổ chức (lớp trưởng, giáo viên, HR, streamer) cần hoạt động khởi động 10 phút có bộ đề theo chủ đề. Cơ hội Phase 2. & $\ge$ 20\% từng tổ chức (K9) \textbf{và} trong nhóm đó $\ge$ 50\% quan tâm (K10).\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Mỗi giả thuyết có hai lớp bằng chứng: khảo sát nhu cầu (BIZ-03, BIZ-05) và hành vi thật trong beta (BIZ-06, BIZ-07). Kết quả của cả hai lớp được trình bày trung thực ở Chương~\ref{chap:survey} và Chương~\ref{chap:beta}; tại ngày nộp, khảo sát chưa có bản xuất kết quả và số liệu sử dụng thật còn rất nhỏ.
+
+\section{Người dùng mục tiêu}
+
+BIZ-02 dựng bốn persona hư cấu, đại diện cho từng nhóm người dùng (Bảng~\ref{tab:personas}). Persona được dựng từ giả thuyết và cần sửa lại khi có số liệu khảo sát.
+
+\begin{table}[htbp]
+\centering
+\caption{Bốn persona của Meloo (nguồn: BIZ-02 mục 5)}\label{tab:personas}
+\small
+\begin{tabularx}{\linewidth}{@{}L{3.3cm}YL{4.2cm}@{}}
+\toprule
+\textbf{Persona} & \textbf{Nhu cầu chính} & \textbf{Thành công khi}\\
+\midrule
+P1 · Minh, 20 tuổi, nhóm bạn sinh viên (người dùng chính) & Trò chơi nhanh, cả nhóm vào trong một phút bằng link, không cài app, không tạo tài khoản. & Nhóm chơi lại vào tối khác mà không cần rủ.\\
+P2 · Lan, 24 tuổi, fan âm nhạc & Chứng minh ``nghe 2 giây là biết bài'', có thành tích để khoe. & Quay lại ít nhất 3 ngày mỗi tuần.\\
+P3 · Cô Hạnh, 32 tuổi, người tổ chức & Hoạt động khởi động 10 phút có bộ đề theo chủ đề. & Nhóm có thể trả tiền (B2B) ở Phase 2.\\
+P4 · Quản trị viên & Kho nhạc sạch, chat văn minh, số liệu KPI lấy trực tiếp từ dashboard. & Mọi KPI lấy được từ dashboard, không đếm tay.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Giá trị cốt lõi và điểm khác biệt}
+
+Bốn giá trị cốt lõi theo thứ tự ưu tiên (BIZ-02 mục 6):
+\begin{enumerate}
+\item \textbf{Chơi cùng nhau ngay lập tức:} một link là vào, không cài app, không cần tài khoản, có chat chữ trong phòng (giải quyết H1, P1).
+\item \textbf{Nhạc người Việt thật sự nghe:} bộ đề V-pop theo thập niên, thể loại, ca sĩ; giao diện tiếng Việt và tiếng Anh; tìm tên bài không cần gõ dấu (H2, P1, P2).
+\item \textbf{Thưởng cho người thuộc bài:} nghe mở dần 2, 5, 10, 20, 30 giây, điểm cơ bản 1.000 xuống 200; đoán bằng ô gợi ý trên toàn kho thay vì trắc nghiệm nên khó đoán mò (H3, P2).
+\item \textbf{Công bằng:} server quyết định đáp án, điểm và đồng hồ; không thể xem đáp án qua mạng; chat tự chặn tin nhắn lộ đáp án.
+\end{enumerate}
+
+Điểm khác biệt được tóm lại trong một câu: Meloo ghép cơ chế nghe mở dần của Heardle với phòng chơi realtime mở bằng link, trên nhạc Việt và giao diện tiếng Việt.
+
+\section{Mục tiêu đồ án}
+
+Kế hoạch dự án (PM-09 mục 1.2) đặt ba nhóm mục tiêu:
+\begin{itemize}
+\item \textbf{Mục tiêu sản phẩm:} xây dựng web game đoán nhạc thời gian thực, giao diện tiếng Việt, vào phòng bằng một link, phòng 2 đến 5 người và chat văn bản.
+\item \textbf{Mục tiêu kỹ thuật:} kiến trúc hướng module (Spring Modulith) với STOMP qua WebSocket trên Java 21, Spring Boot 4.x và React, TypeScript; server là trọng tài độc quyền, bảo vệ đáp án bằng token âm thanh HMAC hết hạn ngắn.
+\item \textbf{Mục tiêu học phần và quy trình:} vận hành quy trình Scrum với vai trò Product Owner kiêm Tech Lead, kiểm soát chất lượng bằng CI/CD và hợp đồng API-first.
+\end{itemize}
+
+Bên cạnh đó, đồ án đặt năm KPI để chứng minh có người dùng thật: tối thiểu 50 phản hồi khảo sát (đo ngày 08/11/2026), 30 tài khoản đăng ký, 100 trận đã chơi, 30\% người chơi quay lại ít nhất hai ngày khác nhau và điểm hài lòng CSAT từ 4,0 trở lên (đo ngày 29/11/2026). Kết quả đối chiếu các mục tiêu này được trình bày ở Chương~\ref{chap:conclusion}.
+
+\section{Phạm vi}
+
+Theo SRS (\code{docs/srs/01-srs.md} mục 1.3), phạm vi MVP gồm các yêu cầu mức Must và Should. Các nội dung sau nằm ngoài phạm vi:
+\begin{itemize}
+\item Phát cả bài hát: chỉ dùng đoạn preview 30 giây từ API âm nhạc; sau mỗi vòng hiện link nghe đầy đủ trên nền tảng gốc (BR-29).
+\item Ứng dụng iOS/Android gốc và thanh toán tiền thật trong thời gian học phần.
+\item Voice chat: ban đầu là yêu cầu mức Should (FR-12), bị Product Owner bỏ ngày 14/11/2026 vì WebRTC, TURN server và cơ chế tự tắt mic khi phát nhạc quá phức tạp so với thời gian còn lại. Người chơi dùng chat chữ trong phòng.
+\item Phase 2 (Could, sau học phần): gói Premium, quảng cáo, chế độ Host, bài hát tài trợ, ứng dụng di động, Redis cho trạng thái phòng, chế độ đội, sinh tồn, giải đấu.
+\end{itemize}
+
+\section{Phương pháp thực hiện}
+
+Đồ án đi theo hướng phát triển tinh gọn: phát biểu bài toán thành giả thuyết, đặt ngưỡng kiểm chứng trước, xây MVP rồi đo bằng dữ liệu thật. Về kỹ thuật phần mềm, đồ án áp dụng quy trình Scrum với sprint một tuần \cite{scrumguide2020}, phân loại phạm vi theo MoSCoW, thiết kế hợp đồng API trước khi lập trình, ghi quyết định kiến trúc bằng ADR và mô hình hóa kiến trúc theo C4 \cite{c4model}. Quy trình kiểm soát chất lượng được trình bày ở Chương~\ref{chap:process}.
+
+\section{Cấu trúc báo cáo}
+
+Ngoài chương này, báo cáo gồm tám chương:
+\begin{itemize}
+\item Chương~\ref{chap:survey} phân tích đối thủ, thiết kế khảo sát và trình bày trung thực tình trạng số liệu khảo sát.
+\item Chương~\ref{chap:srs} đặc tả yêu cầu: tác nhân, FR, NFR, BR, use case và các thay đổi phạm vi.
+\item Chương~\ref{chap:design} trình bày thiết kế kiến trúc C4, tám ADR, các sơ đồ UML và cơ sở dữ liệu.
+\item Chương~\ref{chap:process} mô tả quy trình phát triển, CI/CD, hạ tầng và các cơ chế kiểm soát chất lượng.
+\item Chương~\ref{chap:testing} tổng hợp kết quả kiểm thử tự động, kiểm thử tải và rà soát bảo mật.
+\item Chương~\ref{chap:beta} tách kết quả kỹ thuật đã kiểm chứng với số liệu sử dụng thật.
+\item Chương~\ref{chap:business} trình bày kế hoạch khởi nghiệp.
+\item Chương~\ref{chap:conclusion} đối chiếu kết quả với mục tiêu, nêu lỗi tồn đọng, hướng phát triển và bài học.
+\end{itemize}

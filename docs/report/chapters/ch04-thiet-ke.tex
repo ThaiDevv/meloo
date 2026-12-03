@@ -1,0 +1,219 @@
+\chapter{Thiết kế hệ thống}\label{chap:design}
+
+\section{Nguyên tắc thiết kế}
+
+Bốn nguyên tắc chi phối mọi quyết định thiết kế:
+\begin{enumerate}
+\item \textbf{Server là trọng tài.} Đáp án, điểm, combo và đồng hồ do backend quyết định. Không API, thông điệp WebSocket hay log nào lộ tên bài, nghệ sĩ, id hay URL nguồn trước khi vòng kết thúc (NFR-07).
+\item \textbf{Modular monolith.} Toàn bộ nghiệp vụ chạy trong một tiến trình, chia module bằng Spring Modulith \cite{springmodulith}, phù hợp với một người phát triển và máy chủ 1 GB RAM (ADR-001).
+\item \textbf{API-first.} Mọi giao tiếp REST mô tả bằng OpenAPI 3.1 \cite{openapi31}, mọi kênh STOMP mô tả bằng AsyncAPI 3 \cite{asyncapi3}; mã DTO và client sinh tự động cho cả hai phía (ADR-002).
+\item \textbf{Bảo vệ tài nguyên âm thanh.} Đoạn nhạc phát qua streaming proxy với token HMAC ngắn hạn, cắt byte theo mức nghe tại server (ADR-008).
+\end{enumerate}
+
+\section{Kiến trúc tổng thể theo mô hình C4}
+
+\subsection{Mức 1: bối cảnh hệ thống}
+
+Hình~\ref{fig:c4-context} đặt Meloo trong quan hệ với ba nhóm người dùng (khách, người chơi đã đăng nhập, quản trị viên) và hai hệ thống ngoài: nhà cung cấp định danh (Google OAuth 2.0, Facebook) và Deezer (danh mục bài hát và đoạn preview MP3 128 kbps).
+
+\meloofig[0.42\textheight]{c4/c4-context}{Sơ đồ C4 mức bối cảnh}{fig:c4-context}
+
+\subsection{Mức 2: container}
+
+Hình~\ref{fig:c4-container} phân rã hệ thống thành bốn container:
+\begin{itemize}
+\item \textbf{Frontend SPA:} React 19, TypeScript chế độ strict, Vite, Tailwind CSS, shadcn/ui, TanStack Query, Zustand, Web Audio API và client STOMP; triển khai trên Vercel.
+\item \textbf{Reverse proxy Caddy 2:} điểm vào duy nhất của backend, tự cấp và gia hạn chứng chỉ HTTPS, định tuyến \code{/api/**} và nâng cấp kết nối \code{/ws} cho STOMP.
+\item \textbf{Backend modular monolith:} Java 21, Spring Boot 4.1.1, Spring Modulith 2.1.1, Spring Security 7, Spring WebSocket với simple broker.
+\item \textbf{Cơ sở dữ liệu:} PostgreSQL 17 trên AWS RDS, schema do Flyway quản lý.
+\end{itemize}
+
+\meloofig[0.55\textheight]{c4/c4-container}{Sơ đồ C4 mức container}{fig:c4-container}
+
+\subsection{Mức 3: thành phần backend}
+
+Backend gồm chín module nghiệp vụ và một module dùng chung, mỗi module là một package con cấp một của \code{com.meloo} (Hình~\ref{fig:c4-component}, Bảng~\ref{tab:modules}). Các module chỉ gọi nhau qua interface hoặc record trong package \code{api/}, và giao tiếp bất đồng bộ qua sự kiện trong package \code{events/} do module phát sinh sở hữu; listener chạy sau khi giao dịch commit. Controller, entity JPA và logic nội bộ được ẩn; CI kiểm tra ranh giới bằng \code{ApplicationModules.of(MelooApplication.class).verify()}.
+
+\meloofig[0.5\textheight]{c4/c4-component-backend}{Sơ đồ C4 mức thành phần của backend}{fig:c4-component}
+
+\begin{table}[htbp]
+\centering
+\caption{Các module backend và trách nhiệm (nguồn: DOC-04 mục 2.3)}\label{tab:modules}
+\small
+\begin{tabularx}{\linewidth}{@{}L{2.4cm}Y@{}}
+\toprule
+\textbf{Module} & \textbf{Trách nhiệm}\\
+\midrule
+\code{identity} & Phiên khách, OAuth2 Google/Facebook (Authorization Code, state, PKCE), JWT access token ngắn hạn, refresh token trong cookie HttpOnly, lưu hash và xoay vòng refresh token.\\
+\code{catalog} & Kho bài hát, ca sĩ, thể loại, bộ đề; adapter \code{MusicProvider} cho Deezer (chính) và iTunes (dự phòng, tắt mặc định); tìm kiếm không dấu.\\
+\code{audio} & Cấp token HMAC ngắn hạn theo vòng, người chơi và mức; streaming proxy đoạn MP3, cắt byte theo bitrate 128 kbps.\\
+\code{game} & Luật chơi: máy trạng thái vòng, chuẩn hóa tên bài (\code{TitleNormalizer}), tính điểm cơ bản, combo, thưởng tốc độ; chơi đơn.\\
+\code{room} & Phòng 2--5 người, mỗi phòng một hàng đợi lệnh đơn luồng trong bộ nhớ; sảnh, ghép trận, đồng hồ vòng 45 giây.\\
+\code{chat} & Chat chữ trong phòng qua STOMP, chặn tin lộ đáp án, lọc từ cấm, giới hạn tần suất, báo cáo vi phạm.\\
+\code{progression} & Nghe sự kiện \code{MatchFinished} để lưu lịch sử trận, thống kê, điểm rank và huy hiệu.\\
+\code{daily} & Thử thách hằng ngày, đổi bài lúc 00:00 giờ Việt Nam, bảng theo ngày.\\
+\code{admin} & API quản trị: dashboard, kho nhạc, bộ đề, người dùng, báo cáo vi phạm, nhật ký thao tác.\\
+\code{shared} & Cấu hình chung, xử lý lỗi theo ProblemDetail (RFC 7807), tiện ích bảo mật.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Mã nguồn còn package \code{voice} chỉ gồm ba tệp \code{package-info.java} rỗng (khung dựng từ S0, trước khi bỏ voice chat); package này không có lớp nghiệp vụ và cần được dọn ở một ticket riêng.
+
+\section{Các quyết định kiến trúc (ADR)}
+
+Mọi quyết định nền tảng được ghi thành ADR theo cấu trúc bối cảnh, phương án, quyết định và hệ quả. Bảng~\ref{tab:adr} tóm tắt tám ADR.
+
+\begin{longtable}{@{}L{1.7cm}L{4.0cm}L{1.9cm}L{6.9cm}@{}}
+\caption{Tám quyết định kiến trúc ADR-001 đến ADR-008 (nguồn: \texttt{docs/architecture/adr/})}\label{tab:adr}\\
+\toprule
+\textbf{ADR} & \textbf{Quyết định} & \textbf{Trạng thái} & \textbf{Lý do chính và phương án bị loại}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ADR} & \textbf{Quyết định} & \textbf{Trạng thái} & \textbf{Lý do chính và phương án bị loại}\\
+\midrule
+\endhead
+ADR-001 & Modular monolith với Spring Modulith & Chấp nhận & Hợp với một người phát triển và EC2 1 GB RAM; CI kiểm tra ranh giới module. Loại monolith không ràng buộc package và microservices.\\
+ADR-002 & API-first với OpenAPI 3.1 và AsyncAPI 3 & Chấp nhận & Hợp đồng là nguồn sinh mã cho hai phía, cho phép backend và frontend làm song song. Loại code-first.\\
+ADR-003 & Nguồn preview nhạc: Deezer chính, iTunes dự phòng tắt mặc định & Đề xuất & Deezer MP3 128 kbps tốn khoảng một nửa băng thông so với iTunes AAC 268 kbps, có API nhập hàng loạt. Điều khoản iTunes cấm dùng preview làm giá trị giải trí độc lập; Spotify đã cắt preview với ứng dụng mới từ 27/11/2024. Chưa chuyển sang Chấp nhận vì LEG-02 kết luận ``Chưa được phép''.\\
+ADR-004 & Realtime bằng STOMP qua WebSocket & Chấp nhận & STOMP \cite{stomp12} có sẵn mô hình publish/subscribe (topic cho phòng, hàng đợi riêng cho từng người), xác thực tại frame CONNECT. Loại polling, SSE và WebSocket thuần.\\
+ADR-005 & JWT 15 phút và refresh cookie HttpOnly xoay vòng & Chấp nhận & Access token chỉ nằm trong bộ nhớ để giảm rủi ro XSS; refresh token trong cookie HttpOnly, Secure, SameSite=Lax; lưu hash và thu hồi theo family. Loại token trong localStorage và session phía server.\\
+ADR-006 & Vercel cho frontend, EC2 và RDS cho backend, tên miền riêng & Chấp nhận & Preview cho từng PR, CDN; EC2 giữ kết nối WebSocket liên tục; RDS tách dữ liệu; nằm trong free tier. Loại một VPS duy nhất và PaaS nguyên khối.\\
+ADR-007 & Trạng thái phòng trong bộ nhớ, mỗi phòng một hàng đợi lệnh tuần tự & Chấp nhận & Loại race condition khi nhiều người đoán cùng lúc mà không cần khóa CSDL; độ trễ thấp. Loại khóa bi quan trong CSDL và khóa Java thủ công. Vượt 20 phòng $\times$ 5 người thì chuyển Redis (P2-06).\\
+ADR-008 & Chống gian lận audio bằng streaming proxy và token HMAC & Chấp nhận & URL không chứa id hay tên bài; token ký theo vòng, người chơi, mức và hạn $\le$ 2 phút; byte bị cắt theo mức. Loại trả thẳng URL nhà cung cấp và URL cố định cắt sẵn.\\
+\bottomrule
+\end{longtable}
+
+\subsection{Phân tích ADR-007: hàng đợi lệnh theo phòng}
+
+Trong một phòng, nhiều sự việc xảy ra gần như đồng thời: người vào và rời, bấm sẵn sàng, đoán bài, hết giờ, mất kết nối. Nếu ``hết giờ'' và ``trả lời'' đến cùng lúc thì chỉ một bên được thắng, và hai người không thể cùng chiếm chỗ cuối. ADR-007 giải quyết bằng mô hình actor: mỗi phòng có một hàng đợi lệnh xử lý tuần tự trên một luồng, mọi thay đổi trạng thái phòng phải đi qua hàng đợi này. Riêng phân xử lượt đoán sát giờ dựa vào thời điểm server nhận lượt đoán so với mốc 45.000 ms (BR-07), không dựa vào thứ tự xử lý trong hàng đợi. Cái giá của quyết định là trạng thái phòng mất khi server khởi động lại (các trận đang chạy bị hủy) và hệ thống không mở rộng ngang được; cả hai giới hạn được chấp nhận trong phạm vi NFR-03.
+
+\subsection{Phân tích ADR-008: chống gian lận audio}
+
+Người chơi có thể gian lận bằng cách đọc tên bài trong URL hoặc metadata, tải trước cả đoạn 30 giây rồi tua, dùng lại link của vòng khác hoặc chia sẻ link. ADR-008 chọn cho backend làm streaming proxy: endpoint \code{/api/v1/audio/{token}} nhận token là chữ ký HMAC-SHA256 của bộ bốn (vòng, người chơi, mức, thời điểm hết hạn), so sánh chữ ký bằng hàm hằng thời gian để chống tấn công định thời. Mỗi mức nghe có token riêng và server chỉ cấp token cho mức đã mở hợp lệ. Độ dài phát được khống chế bằng số byte truyền ra, ước theo bitrate 128 kbps (khoảng 16 KB/giây: 2 giây khoảng 32 KB, 30 giây khoảng 480 KB). Backend không ghi file audio xuống đĩa và không nạp trọn file vào heap.
+
+ADR-008 cũng ghi nhận hai rủi ro được Product Owner chấp nhận ngày 29/10/2026: người chơi dùng thiết bị thứ hai để nhận diện bài (Shazam) là giới hạn vật lý của mọi game đoán nhạc trên trình duyệt; và token là dạng bearer (thẻ \code{<audio>} không gửi được header xác thực), nên người có URL nghe được đúng đoạn đã cấp trong tối đa hai phút, không lộ id hay tên bài.
+
+\section{Hợp đồng API}
+
+Hợp đồng nằm trong thư mục \code{contracts/} và là nguồn sinh mã cho cả hai phía. Theo bản rà soát bảo mật SEC-01 (\code{docs/security/review.md} mục 1), \code{openapi.yaml} có 66 operation REST, ánh xạ vào tám controller triển khai interface sinh từ OpenAPI (\code{IdentityApi}, \code{CatalogApi}, \code{GameApi}, \code{AudioApi}, \code{RoomApi}, \code{ProgressionApi}, \code{DailyApi}, \code{AdminApi}); \code{asyncapi.yaml} có 19 destination STOMP gồm 12 kênh gửi lệnh, 5 topic và 2 hàng đợi riêng. Mọi thay đổi API chỉ đi qua ticket hợp đồng \code{CT-xx} giữ khóa \code{hot-contract}; sau khi hợp đồng được hợp nhất, backend và frontend của tính năng mới chạy song song. CI kiểm tra lint cả hai hợp đồng và kiểm tra mã TypeScript sinh ra khớp với hợp đồng (Chương~\ref{chap:process}).
+
+\section{Thiết kế chi tiết}
+
+\subsection{Sơ đồ lớp}
+
+Bộ sơ đồ lớp gồm một sơ đồ miền tổng quát và bốn sơ đồ chi tiết cho các module cốt lõi \code{identity}, \code{catalog}, \code{game}, \code{room}. Trong module \code{game}, lớp \code{Round} là aggregate độc lập với framework, điều phối máy trạng thái của một vòng; \code{ScoreCalculator} tính điểm cơ bản và thưởng tốc độ; \code{ComboTracker} quản lý chuỗi đúng liên tiếp. Trong module \code{catalog}, interface \code{MusicProvider} trừu tượng hóa nguồn nhạc với hai cài đặt Deezer và iTunes, bọc bởi \code{CachedMusicProvider}.
+
+\meloofig[0.72\textheight]{class/domain}{Sơ đồ lớp miền tổng quát}{fig:class-domain}
+
+\meloofigwide{class/game}{Sơ đồ lớp module \texttt{game}}{fig:class-game}
+
+\meloofigwide{class/room}{Sơ đồ lớp module \texttt{room}}{fig:class-room}
+
+\meloofig[0.4\textheight]{class/identity}{Sơ đồ lớp module \texttt{identity}}{fig:class-identity}
+
+\meloofigwide{class/catalog}{Sơ đồ lớp module \texttt{catalog}}{fig:class-catalog}
+
+\subsection{Sơ đồ tuần tự}
+
+Năm sơ đồ tuần tự mô tả các luồng quan trọng: đăng nhập khách, đăng nhập Google, tạo và vào phòng, một vòng chơi đơn và một vòng nhiều người. Hai sơ đồ vòng chơi thể hiện rõ nguyên tắc server là trọng tài: client chỉ nhận token audio và trạng thái, đáp án chỉ được gửi trong sự kiện kết thúc vòng.
+
+\meloofig[0.48\textheight]{sequence/seq-vong-choi-don}{Sơ đồ tuần tự một vòng chơi đơn}{fig:seq-solo}
+
+\meloofig[0.7\textheight]{sequence/seq-vong-nhieu-nguoi}{Sơ đồ tuần tự một vòng nhiều người}{fig:seq-multi}
+
+\meloofig[0.42\textheight]{sequence/seq-tao-va-vao-phong}{Sơ đồ tuần tự tạo phòng và vào phòng bằng mã hoặc link}{fig:seq-room}
+
+\meloofig[0.36\textheight]{sequence/seq-dang-nhap-google}{Sơ đồ tuần tự đăng nhập Google và gộp dữ liệu khách}{fig:seq-google}
+
+\meloofig[0.32\textheight]{sequence/seq-dang-nhap-khach}{Sơ đồ tuần tự vào chơi với tư cách khách}{fig:seq-guest}
+
+\subsection{Sơ đồ trạng thái}
+
+Ba máy trạng thái được thiết kế cho phòng, vòng chơi và người chơi trong phòng.
+\begin{itemize}
+\item \textbf{Phòng} (Hình~\ref{fig:state-room}): \code{WAITING_LOBBY}, \code{COUNTDOWN}, \code{IN_MATCH} (với các trạng thái con chuẩn bị vòng, đang chơi, công bố, nghỉ giữa vòng), \code{MATCH_FINISHED}, \code{CLOSED}. Phòng trống quá 10 phút tự đóng (BR-15).
+\item \textbf{Vòng} (Hình~\ref{fig:state-round}): \code{WAITING}, \code{IN_PROGRESS}, các kết thúc lượt \code{CORRECT}, \code{WRONG_OUT}, \code{GAVE_UP}, \code{TIMEOUT}, và \code{ENDED} khi công bố đáp án cùng link nghe đầy đủ (BR-29).
+\item \textbf{Người chơi trong phòng} (Hình~\ref{fig:state-player}): sảnh (chưa sẵn sàng, sẵn sàng, bị mời ra), trong trận (đang chơi, đã xong lượt), mất kết nối với thời gian giữ chỗ 30 giây (BR-14).
+\end{itemize}
+
+\meloofig[0.42\textheight]{state/state-phong}{Máy trạng thái phòng}{fig:state-room}
+
+\meloofig[0.42\textheight]{state/state-vong}{Máy trạng thái vòng chơi}{fig:state-round}
+
+\meloofig[0.45\textheight]{state/state-nguoi-choi-trong-phong}{Máy trạng thái người chơi trong phòng}{fig:state-player}
+
+\subsection{Sơ đồ hoạt động}
+
+Hình~\ref{fig:activity-round} mô tả luồng một vòng chơi ở góc nhìn nghiệp vụ, từ lúc cấp đoạn nhạc mức đầu đến khi công bố đáp án, gồm các nhánh nghe thêm, đoán sai, bỏ qua và hết giờ.
+
+\meloofig[0.5\textheight]{activity/act-luong-mot-vong-choi}{Sơ đồ hoạt động luồng một vòng chơi}{fig:activity-round}
+
+\section{Thiết kế cơ sở dữ liệu}
+
+\subsection{Nguyên tắc}
+
+Mỗi bảng thuộc đúng một module; module không đọc bảng của module khác. Cột tham chiếu sang bảng của module khác (ví dụ \code{match_player.user_id}, \code{round.track_id}) là uuid thường, không có khóa ngoại trong CSDL, vì ba lý do (\code{data/01-mo-hinh-du-lieu.md} mục 5): Spring Modulith cấm module đọc bảng của nhau và khóa ngoại kéo theo phụ thuộc thứ tự migration; xóa tài khoản và xóa khách sau 30 ngày (BR-20, BR-21) do \code{identity} phát sự kiện \code{AccountDeleted} để các module tự ẩn danh phần của mình, khóa ngoại sẽ chặn bước này; toàn vẹn do ứng dụng giữ thông qua id lấy từ sự kiện hoặc từ \code{api/} của module sở hữu. Khóa ngoại thật chỉ có trong cùng module.
+
+Dữ liệu được tách rõ giữa phần lưu trong CSDL và phần chỉ ở bộ nhớ: trạng thái phòng, vòng đang chạy và trận chơi đơn đang dở nằm trong RAM; CSDL chỉ được đọc khi khởi tạo trận và ghi khi trận kết thúc. Lịch sử trận thuộc module \code{progression}, được ghi khi nhận sự kiện \code{MatchFinished}; module \code{game} chỉ giữ engine luật chơi.
+
+\subsection{Mô hình thực thể liên kết}
+
+\meloofigwide{erd}{Sơ đồ thực thể liên kết}{fig:erd}
+
+\subsection{Migration Flyway thực tế}
+
+Kế hoạch migration ban đầu (DES-01) cấp sẵn version V1 đến V9; trong quá trình phát triển, năm migration V10 đến V14 được bổ sung qua các ticket giữ khóa \code{hot-migration}. Bảng~\ref{tab:migrations} liệt kê 14 migration có trong \code{backend/src/main/resources/db/migration/} tại commit \code{1081c2e}. Tổng cộng các migration tạo 25 bảng: bảng \code{event_publication} của Spring Modulith, 21 bảng nghiệp vụ trong V2 đến V9 và ba bảng bổ sung ở V11, V12, V14.
+
+\begin{longtable}{@{}L{1.1cm}L{4.3cm}L{2.0cm}L{7.1cm}@{}}
+\caption{Mười bốn migration Flyway trên nhánh \texttt{main} tại commit \texttt{1081c2e}}\label{tab:migrations}\\
+\toprule
+\textbf{Ver.} & \textbf{Tệp} & \textbf{Module} & \textbf{Nội dung}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Ver.} & \textbf{Tệp} & \textbf{Module} & \textbf{Nội dung}\\
+\midrule
+\endhead
+V1 & \code{baseline} & shared & Bảng \code{event_publication} cho sự kiện của Spring Modulith\\
+V2 & \code{identity_init} & identity & \code{app_user}, \code{auth_identity}, \code{refresh_token}\\
+V3 & \code{catalog_init} & catalog & \code{artist}, \code{genre}, \code{track}, \code{playlist}, \code{playlist_track}; extension \code{pg_trgm}, \code{unaccent}; index trigram\\
+V4 & \code{progression_match_history} & progression & \code{match}, \code{match_player}, \code{round}, \code{round_result}\\
+V5 & \code{chat_init} & chat & \code{chat_report}, \code{banned_word} và danh sách từ cấm khởi tạo\\
+V6 & \code{progression_stats} & progression & \code{player_stats}, \code{achievement}, \code{user_achievement}\\
+V7 & \code{daily_init} & daily & \code{daily_challenge}, \code{daily_attempt}\\
+V8 & \code{admin_audit_log} & admin & \code{audit_log} (nhật ký thao tác, BR-28)\\
+V9 & \code{admin_analytics_event} & admin & \code{analytics_event} (số liệu cho dashboard)\\
+V10 & \code{catalog_track_cover_url} & catalog & Thêm ảnh bìa và mốc kiểm tra preview cho bài hát (BR-27)\\
+V11 & \code{progression_history_and_rank} & progression & Thêm chế độ trận, nguồn bài, chủ sở hữu lịch sử, thay đổi và tổng điểm rank; bảng \code{progression_guest_merge}\\
+V12 & \code{daily_attempt_state} & daily & Lưu mức nghe và trạng thái lượt thử thách; bảng \code{daily_guest_merge}\\
+V13 & \code{identity_profile_setup} & identity & Thiết lập hồ sơ lần đầu cho tài khoản\\
+V14 & \code{achievement_rules} & progression & Mười huy hiệu và quy tắc do PO duyệt ngày 16/11/2026; bảng \code{achievement_fact}\\
+\bottomrule
+\end{longtable}
+
+Quy tắc áp dụng cho migration: không sửa migration đã hợp nhất vào \code{main}, cần thay đổi thì thêm version mới qua ticket; mỗi lúc chỉ một ticket giữ khóa \code{hot-migration}; dữ liệu cấu hình (từ cấm, danh sách huy hiệu) nằm trong migration, còn dữ liệu bài hát nằm trong seed riêng. Kiểm thử tích hợp dùng Testcontainers PostgreSQL 17, chạy migrate từ CSDL trống.
+
+\section{Chiến thuật cho yêu cầu phi chức năng}
+
+Bảng~\ref{tab:nfr-tactics} tóm tắt cách kiến trúc đáp ứng các NFR chính (DOC-04 mục 5). Mức độ đạt được thực tế được đối chiếu ở Chương~\ref{chap:testing}.
+
+\begin{table}[htbp]
+\centering
+\caption{Chiến thuật kiến trúc cho các NFR chính (nguồn: DOC-04 mục 5)}\label{tab:nfr-tactics}
+\small
+\begin{tabularx}{\linewidth}{@{}L{3cm}Y@{}}
+\toprule
+\textbf{NFR} & \textbf{Chiến thuật}\\
+\midrule
+NFR-07 Công bằng & Đáp án giấu trong đối tượng vòng ở backend; audio qua token HMAC; access log ghi phương thức thay vì cả dòng request để token không lọt vào log (MEL-127).\\
+NFR-05 Bảo mật & Access token chỉ trong bộ nhớ; refresh token cookie HttpOnly, Secure, SameSite=Lax; xác thực JWT ở frame CONNECT và chỉ cho subscribe topic phòng khi là thành viên; RDS không public, chỉ nhận cổng 5432 từ security group của EC2; backend chỉ lắng nghe trong mạng Docker nội bộ.\\
+NFR-01, NFR-02 Hiệu năng & Trạng thái trận trong RAM, không I/O đĩa trong trận; streaming proxy không nạp trọn file; không chuyển mã audio.\\
+NFR-04 Phát nhạc & Tải trước đoạn nhạc trong pha chuẩn bị vòng rồi mới báo sẵn sàng.\\
+NFR-03 Tải & JVM giới hạn 60\% RAM và tự thoát khi hết bộ nhớ; swap 2 GB; vượt ngưỡng thì chuyển Redis và nhiều instance (P2-06).\\
+NFR-08 Đồng thời & Hàng đợi lệnh đơn luồng cho mỗi phòng (ADR-007).\\
+NFR-14, NFR-15 Sẵn sàng, khôi phục & Docker \code{restart: unless-stopped}; readiness probe Actuator; sao lưu RDS hằng ngày; script dựng lại EC2 và triển khai tự động.\\
+\bottomrule
+\end{tabularx}
+\end{table}

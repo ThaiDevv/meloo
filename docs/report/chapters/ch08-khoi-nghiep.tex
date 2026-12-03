@@ -1,0 +1,153 @@
+\chapter{Kế hoạch khởi nghiệp}\label{chap:business}
+
+\section{Mô hình kinh doanh}
+
+Meloo hiện là đồ án học thuật phi thương mại. Kế hoạch mô tả giai đoạn sau phiên bản 1.0.0 và mọi nguồn thu chỉ bắt đầu sau khi có nguồn nhạc được phép dùng thương mại. Các mức giá, tỷ lệ chuyển đổi và chi phí trong chương là \emph{giả định ước tính} đã được Thái chốt ngày 02/12/2026 để lập kế hoạch, chưa được kiểm chứng bằng số liệu khảo sát hay beta.
+
+\begin{longtable}{@{}L{3.6cm}L{11.3cm}@{}}
+\caption{Business Model Canvas của Meloo (nguồn: BIZ-08 mục 2)}\label{tab:bmc}\\
+\toprule
+\textbf{Khối} & \textbf{Nội dung}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Khối} & \textbf{Nội dung}\\
+\midrule
+\endhead
+Phân khúc khách hàng & Nhóm bạn sinh viên 18--26 tuổi; fan âm nhạc chơi thử thách ngày; người tổ chức (lớp trưởng, giáo viên, HR, streamer); nghệ sĩ, nhãn đĩa muốn quảng bá bài hát (Phase 2).\\
+Đề xuất giá trị & Một link là chơi, không cài app, không bắt buộc tài khoản; nhạc Việt và tiếng Việt; luật nghe mở dần; thi đấu công bằng, chat chặn lộ đáp án.\\
+Kênh & Link mời trong nhóm chat; nút chia sẻ kết quả thử thách ngày; cộng đồng sinh viên và nhóm nghe nhạc; trường học, câu lạc bộ (B2B); PWA.\\
+Quan hệ khách hàng & Tự phục vụ; vòng lặp xã hội (rủ bạn, bảng xếp hạng, huy hiệu); hỗ trợ trực tiếp cho khách B2B.\\
+Dòng doanh thu & Premium cá nhân; gói Host; bài hát tài trợ; quảng cáo nhẹ giữa các trận (phụ).\\
+Nguồn lực chính & Mã nguồn Meloo; nguồn preview nhạc có giấy phép; hạ tầng EC2, RDS, Vercel; kho bộ đề tuyển chọn.\\
+Hoạt động chính & Phát triển, vận hành; tuyển chọn bộ đề nhạc Việt; kiểm duyệt; xin cấp phép nhạc; bán B2B và tài trợ.\\
+Đối tác chính & Nhà cung cấp preview nhạc (Deezer hiện tại, Jamendo dự phòng); nghệ sĩ độc lập Việt Nam; trường học, doanh nghiệp; nhãn đĩa; Vercel, AWS, Cloudflare.\\
+Cơ cấu chi phí & Cố định: EC2, RDS, EBS, IPv4 công khai, Vercel Pro, tên miền. Biến đổi: băng thông audio, phí cổng thanh toán. Ngoài mô hình: cấp phép nhạc thương mại, pháp lý, nhân sự.\\
+\bottomrule
+\end{longtable}
+
+\section{Nguồn doanh thu và mức giá}
+
+Lõi chơi miễn phí vì các đối thủ trực tiếp trên web (SongTrivia, musci.io) cho chơi miễn phí và người dùng mục tiêu là sinh viên. Bảng~\ref{tab:pricing} liệt kê các gói đề xuất cùng cơ sở đối chiếu.
+
+\begin{table}[htbp]
+\centering
+\caption{Nguồn doanh thu và mức giá đề xuất, Thái chốt ngày 02/12/2026 (nguồn: BIZ-08 mục 4.2)}\label{tab:pricing}
+\small
+\begin{tabularx}{\linewidth}{@{}L{2.6cm}L{3.4cm}L{2.6cm}Y@{}}
+\toprule
+\textbf{Gói} & \textbf{Nội dung} & \textbf{Giá đề xuất} & \textbf{Cơ sở}\\
+\midrule
+Miễn phí & Toàn bộ lõi chơi: phòng 2--5 người, thử thách ngày, xếp hạng & 0 đ & Phòng nhóm nằm gọn trong mức miễn phí.\\
+Premium (P2-01) & Phòng tới 10 người, tùy biến giao diện, thống kê cá nhân & 29.000 đ/tháng hoặc 249.000 đ/năm & Bậc 19.000--29.000 đ trong câu K11 (bậc của biểu mẫu, chưa phải kết quả khảo sát); thấp hơn Kahoot!+ Gold và SongPop Plus.\\
+Host (P2-03) & Chế độ Host, phòng trên 5 người, bộ đề theo chủ đề & 149.000 đ/tháng & Khoảng 44\% giá Kahoot!+ Gold trả theo năm; điều kiện H4 đạt ngưỡng.\\
+Bài hát tài trợ (P2-04) & Bài mới vào bộ đề nổi bật, có link nghe đầy đủ & 2.000.000 đ/chiến dịch & Giả định thuần túy.\\
+Quảng cáo (P2-02) & Giữa các trận, không chen vào vòng & Chưa đặt giá & Bỏ khỏi mô hình hòa vốn.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Để tránh chỉnh giá theo số liệu, kế hoạch đặt trước quy tắc quyết định theo câu K11: nếu dưới 10\% người trả lời chọn từ bậc 19.000 đ trở lên thì giảm kỳ vọng Premium và tăng trọng số gói Host, tài trợ; từ 10\% đến dưới 25\% thì giữ giá 29.000 đ; từ 25\% trở lên và bậc 49.000--69.000 đ vượt bậc 19.000--29.000 đ thì cân nhắc nâng giá Premium lên 49.000 đ. Tại ngày nộp chưa có bản xuất K11, nên quy tắc này chưa được áp dụng và mức 29.000 đ vẫn là giả định.
+
+\section{Chi phí vận hành và điểm hòa vốn}
+
+\subsection{Chi phí cố định}
+
+Hiện chi phí hạ tầng gần bằng 0 nhờ AWS Free Tier 12 tháng đầu và Vercel Hobby. Khi hết free tier và khi bắt đầu thu tiền (Vercel Hobby chỉ cho dùng phi thương mại), các khoản cố định ước tính như Bảng~\ref{tab:fixed-cost}, với tỷ giá giả định 26.000 đ/USD.
+
+\begin{table}[htbp]
+\centering
+\caption{Chi phí cố định hằng tháng khi hết free tier, giả định ước tính (nguồn: BIZ-08 mục 5.2, tra cứu 02/12/2026)}\label{tab:fixed-cost}
+\small
+\begin{tabularx}{\linewidth}{@{}L{4.2cm}YC{2cm}@{}}
+\toprule
+\textbf{Khoản} & \textbf{Cách tính} & \textbf{USD/tháng}\\
+\midrule
+EC2 \code{t3.micro} & 0,0132 USD/giờ $\times$ 730 giờ & 9,64\\
+RDS \code{db.t4g.micro} & 0,016 USD/giờ $\times$ 730 giờ & 11,68\\
+Lưu trữ RDS 20 GB & 20 GB $\times$ 0,12 USD & 2,40\\
+EBS gp3 25 GB & 25 GB $\times$ 0,10 USD & 2,50\\
+IPv4 công khai & 0,005 USD/giờ $\times$ 730 giờ (giả định thận trọng) & 3,65\\
+Vercel Pro & 1 ghế triển khai & 20,00\\
+Tên miền \code{meloo.id.vn} & 50.000 đ/năm chia 12 & 0,16\\
+Cloudflare, Sentry, UptimeRobot, Let's Encrypt & Gói miễn phí & 0,00\\
+\midrule
+\textbf{Tổng (F)} & & \textbf{50,03}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Tổng chi phí cố định F khoảng 50,03 USD, tương đương khoảng 1.301.000 đ mỗi tháng. Giá EC2, RDS, EBS lấy từ trang tổng hợp của bên thứ ba và cần kiểm lại bằng AWS Pricing Calculator. Chưa nằm trong F: chi phí cấp phép nhạc thương mại, pháp lý, thành lập doanh nghiệp, thuế, kế toán, nhân sự và chi phí mở rộng khi vượt một EC2; các khoản này chưa có số liệu nên không được ước lượng.
+
+\subsection{Chi phí biến đổi}
+
+Backend phải proxy audio (ADR-003, ADR-008). Trường hợp thận trọng nhất, một người nghe đủ năm mức và mỗi mức phát lại từ giây đầu nhận khoảng 1,07 MB mỗi vòng, tức 10,7 MB mỗi trận 10 vòng. Với giả định 8 trận mỗi người dùng hoạt động tháng (MAU) và giá truyền dữ liệu 0,12 USD/GB, chi phí băng thông khoảng 261 đ/MAU/tháng. Phí cổng thanh toán giả định 3\% doanh thu. Không có chi phí TURN/WebRTC vì voice chat đã bỏ.
+
+\subsection{Điểm hòa vốn}
+
+Với P = 29.000 đ (Premium), H = 149.000 đ (Host), c là tỷ lệ MAU trả tiền Premium, h là số gói Host trên mỗi 10.000 MAU, f = 3\% và v = 261 đ:
+\[
+\text{Doanh thu ròng/MAU} = \left(cP + \frac{h}{10.000}H\right)(1-f) - v,\qquad
+\text{MAU hòa vốn} = \frac{F}{\text{Doanh thu ròng/MAU}}.
+\]
+
+\begin{table}[htbp]
+\centering
+\caption{Kịch bản hòa vốn, giả định ước tính (nguồn: BIZ-08 mục 5.4)}\label{tab:breakeven}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Kịch bản} & \textbf{c} & \textbf{h} & \textbf{Doanh thu ròng/MAU} & \textbf{MAU hòa vốn}\\
+\midrule
+Chỉ Premium, thận trọng & 1\% & 0 & 20,5 đ & $\approx$ 63.500\\
+Chỉ Premium, cơ sở & 3\% & 0 & 583,1 đ & $\approx$ 2.230\\
+Chỉ Premium, lạc quan & 5\% & 0 & 1.145,7 đ & $\approx$ 1.140\\
+Premium + Host, thận trọng & 1\% & 2 & 49,4 đ & $\approx$ 26.300\\
+Premium + Host, cơ sở & 3\% & 5 & 655,4 đ & $\approx$ 1.990\\
+Premium + Host, lạc quan & 5\% & 10 & 1.290,2 đ & $\approx$ 1.010\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Ba nhận xét rút ra từ mô hình:
+\begin{itemize}
+\item \textbf{Độ nhạy rất cao:} điểm hòa vốn thay đổi theo bậc 20--60 lần chỉ vì tỷ lệ chuyển đổi, nên con số cụ thể ít ý nghĩa bằng cấu trúc của mô hình.
+\item \textbf{B2B quyết định:} khoảng 10 gói Host (1.301.000 ÷ (149.000 $\times$ 0,97) $\approx$ 9,0) đủ bù F; một chiến dịch tài trợ 2.000.000 đ (ròng 1.940.000 đ) cũng lớn hơn F. Premium cá nhân đứng riêng ở tỷ lệ 1\% cần khoảng 63.500 MAU.
+\item \textbf{Đây là cận dưới:} cứ mỗi 1.000.000 đ/tháng chi phí ngoài F (cấp phép, pháp lý) làm điểm hòa vốn tăng khoảng 77\%. Ngoài ra, NFR-03 chỉ cam kết 100 người đồng thời trên một EC2; với giả định 3\% người chơi đồng thời trên MAU, một EC2 đỡ được khoảng 3.300 MAU, nên các kịch bản thận trọng đòi hỏi mở rộng hạ tầng (P2-06) với chi phí chưa ước lượng.
+\end{itemize}
+
+\section{Lộ trình sau phiên bản 1.0.0}
+
+Cổng đầu tiên và bắt buộc là có nguồn nhạc cho phép dùng thương mại. Sau cổng này, lộ trình đề xuất gồm ba giai đoạn (BIZ-08 mục 6.3):
+\begin{itemize}
+\item \textbf{T0 đến T+3 tháng:} phát hành v1.0.0, sửa lỗi theo beta, đo tải trên EC2, chuẩn bị hồ sơ cấp phép nhạc; doanh thu 0 đ.
+\item \textbf{T+3 đến T+6 tháng:} bản đầu của bài hát tài trợ (P2-04) và chế độ Host (P2-03), thử với một số lớp và đơn vị; chỉ thu tiền nếu đã vượt cổng cấp phép.
+\item \textbf{T+6 đến T+12 tháng:} Premium (P2-01), Google Play qua TWA (P2-05), quảng cáo nhẹ (P2-02) nếu phù hợp, chế độ chơi mới (P2-07); hướng tới doanh thu ròng không thấp hơn F.
+\end{itemize}
+Mở rộng ngang bằng Redis và STOMP broker relay (P2-06) chỉ triển khai khi phép đo trên EC2 chạm ngưỡng NFR-03.
+
+\section{Rủi ro kinh doanh và pháp lý}
+
+Rủi ro lớn nhất là bản quyền preview nhạc. Tài liệu pháp lý LEG-02 (\code{docs/legal/music-preview-licensing.md}) kết luận việc dùng preview Deezer cho beta công khai là ``Chưa được phép'': điều khoản Deezer giới hạn ở mục đích phi thương mại và Deezer không nhận ứng dụng API mới; Jamendo chỉ miễn phí cho phi thương mại; điều khoản Apple cấm dùng preview làm giá trị giải trí độc lập. Product Owner quyết định ngày 28/10/2026 vẫn dùng Deezer cho giai đoạn học thuật và beta phi thương mại, tự chấp nhận rủi ro, với điều kiện không quảng cáo, không thu phí và có cách tắt nhanh nguồn Deezer. Hệ quả là không được thu tiền trước khi có hợp đồng cấp phép hoặc chuyển sang nhạc có giấy phép thương mại rõ ràng (nhạc indie Việt Nam, nhạc CC0/CC-BY tự lưu trữ); đánh đổi là kho nhạc có thể không còn các bài hit quen thuộc, làm yếu giá trị cốt lõi ``nhạc người Việt thật sự nghe''.
+
+\begin{table}[htbp]
+\centering
+\caption{Các rủi ro kinh doanh chính (nguồn: BIZ-08 mục 7.2)}\label{tab:biz-risk}
+\small
+\begin{tabularx}{\linewidth}{@{}L{0.8cm}YL{1.9cm}L{5.4cm}@{}}
+\toprule
+\textbf{\#} & \textbf{Rủi ro} & \textbf{Mức} & \textbf{Biện pháp}\\
+\midrule
+R1 & Deezer chặn truy cập hoặc yêu cầu dừng & Cao & Tắt nhanh nguồn Deezer; nhà cung cấp giả lập; Jamendo thay thế sau khi xác minh\\
+R2 & Thu tiền khi chưa có giấy phép thương mại & Rất cao & Không thu trước khi vượt cổng cấp phép\\
+R3 & Spotify mở rộng Music Quiz & Trung bình & Giữ khác biệt phòng nhóm, nghe mở dần, nhạc Việt\\
+R5 & Nhu cầu chưa được kiểm chứng & Cao & Điền số liệu thật trước khi chốt giá và tiếp thị\\
+R6 & Hòa vốn nhạy với tỷ lệ chuyển đổi & Cao & Thử nghiệm giá; ưu tiên B2B và tài trợ\\
+R7 & Một instance là điểm lỗi duy nhất, chưa đo tải EC2 & Trung bình & Đo QA-03 trên EC2; P2-06 khi vượt ngưỡng\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Bằng chứng còn thiếu}
+
+Kế hoạch tách rõ phần đã có và phần đang chờ. Đã có: phân tích đối thủ và bảng giá có nguồn, số liệu thị trường thứ cấp, đo tải trên máy local. Còn thiếu: số liệu khảo sát K1 đến K12 và beta kín thật (form F1 đến F5, quan sát trận). Số liệu sử dụng thật trên dashboard (9 tài khoản, khoảng 7 trận trong 30 ngày tính đến 03/12/2026) còn quá nhỏ để kiểm chứng nhu cầu hay mức sẵn sàng chi trả, nên mọi mức giá trong chương vẫn là giả định. Nếu H4 không đạt ngưỡng, gói Host phải hạ từ nguồn thu chính xuống thành giả thuyết cần thử thêm.

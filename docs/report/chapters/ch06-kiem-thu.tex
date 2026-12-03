@@ -1,0 +1,180 @@
+\chapter{Kiểm thử và bảo mật}\label{chap:testing}
+
+\section{Chiến lược kiểm thử}
+
+Kế hoạch kiểm thử đặt bốn mục tiêu: dựng lưới an toàn tự động cho các luồng cốt lõi; bảo đảm nguyên tắc server là trọng tài và không lộ đáp án; đo độc lập 15 NFR; và chạy kiểm thử liên tục trong CI để chặn hồi quy. Bảng~\ref{tab:test-levels} mô tả các cấp độ kiểm thử.
+
+\begin{table}[htbp]
+\centering
+\caption{Các cấp độ kiểm thử (nguồn: QA-01 mục 3)}\label{tab:test-levels}
+\small
+\begin{tabularx}{\linewidth}{@{}L{2.4cm}YL{4.6cm}@{}}
+\toprule
+\textbf{Cấp độ} & \textbf{Phạm vi} & \textbf{Công cụ}\\
+\midrule
+Unit & Chuẩn hóa tên bài (BR-05), công thức điểm và combo (BR-02, BR-08), token audio, state reducer frontend & JUnit 5, AssertJ, Mockito; Vitest, React Testing Library\\
+Integration & PostgreSQL thật, migration Flyway, REST, ranh giới module; frontend với API giả lập & Spring Boot Test, Testcontainers PostgreSQL 17, Spring Modulith Test; MSW\\
+E2E & Luồng người dùng từ đầu đến cuối: chơi đơn, phòng nhiều người, bàn phím, PWA, smoke admin & Playwright, Docker Compose, seed cố định, âm thanh giả lập\\
+Tải & 20 phòng $\times$ 5 người; p95 API, độ trễ sự kiện & k6\\
+Tiếp cận & Bàn phím, ngữ nghĩa ARIA, tương phản & Playwright, Lighthouse\\
+Chấp nhận (UAT) & Người dùng mới, đo NFR-10, CSAT & Kịch bản thủ công (QA-04)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Kết quả kiểm thử tự động}
+
+Các phép chạy thực hiện trên Fedora Linux 44 (16 luồng CPU, khoảng 15 GiB RAM) với Eclipse Temurin 21.0.13.1, PostgreSQL 17.12, Node.js 22.23.1, Vitest 5.0.5 và Playwright 1.64.1 với Chromium headless. Bảng~\ref{tab:test-results} giữ nguyên số liệu của DOC-06.
+
+\begin{table}[htbp]
+\centering
+\caption{Kết quả kiểm thử tự động trên \texttt{main} tại \texttt{646ded0} (nguồn: DOC-06 mục 2)}\label{tab:test-results}
+\small
+\begin{tabularx}{\linewidth}{@{}YC{1.3cm}C{1.1cm}C{1cm}C{1.6cm}@{}}
+\toprule
+\textbf{Hạng mục} & \textbf{Tổng ca} & \textbf{Đạt} & \textbf{Lỗi} & \textbf{Tỉ lệ đạt}\\
+\midrule
+Backend, unit và kiểm tra cục bộ & 524 & 524 & 0 & 100\%\\
+Backend, integration & 326 & 326 & 0 & 100\%\\
+Backend, kiến trúc Spring Modulith & 1 & 1 & 0 & 100\%\\
+\textbf{Backend, tổng Maven Surefire} & \textbf{851} & \textbf{851} & \textbf{0} & \textbf{100\%}\\
+Frontend, unit và thành phần & 363 & 363 & 0 & 100\%\\
+Frontend, integration với MSW & 390 & 390 & 0 & 100\%\\
+\textbf{Frontend, tổng Vitest (lượt kiểm lại)} & \textbf{753} & \textbf{753} & \textbf{0} & \textbf{100\%}\\
+E2E Playwright chính (frontend và backend) & 5 & 4 & 1 & 80\%\\
+E2E PWA & 8 & 8 & 0 & 100\%\\
+Smoke admin (shell) & 2 & 1 & 1 & 50\%\\
+Smoke admin (kiểm duyệt) & 4 & 3 & 1 & 75\%\\
+\textbf{Tổng ca chạy trong trình duyệt} & \textbf{19} & \textbf{16} & \textbf{3} & \textbf{84,21\%}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Một số điểm cần đọc kèm bảng:
+\begin{itemize}
+\item Lượt Vitest đầu tiên đạt 752/753 ca (99,87\%); một ca của \code{preview.test.tsx} không tìm thấy nút mở chi tiết người dùng admin. Lượt kiểm lại toàn bộ với hai worker đạt 753/753 và là lượt dùng để đo độ phủ.
+\item Ca E2E phòng nhiều người dừng ở phép kiểm thông báo của bộ lọc chat trong cả hai lượt trên \code{646ded0}; trên mốc trước đó (\code{e484b29}) cùng bộ E2E lần lượt đạt 4/5 và 5/5. Nguyên nhân chưa được xác định.
+\item Ca dashboard admin khác ảnh chuẩn 431 pixel; ca kiểm duyệt phát hiện màn quản lý người dùng bị tràn ngang khi mở hộp thoại khóa tài khoản ở viewport 360 px.
+\end{itemize}
+
+\subsection{Độ phủ mã}
+
+\begin{table}[htbp]
+\centering
+\caption{Độ phủ mã (nguồn: DOC-06 mục 2, JaCoCo 0.8.15 và Vitest V8)}\label{tab:coverage}
+\small
+\begin{tabularx}{\linewidth}{@{}YL{1.6cm}L{3.6cm}@{}}
+\toprule
+\textbf{Phạm vi đo} & \textbf{Chỉ số} & \textbf{Kết quả}\\
+\midrule
+Backend, toàn bộ gồm mã sinh từ OpenAPI & Dòng & 11.377/17.779 (63,99\%)\\
+Backend, toàn bộ gồm mã sinh từ OpenAPI & Nhánh & 3.051/6.706 (45,50\%)\\
+Backend, bỏ hai package mã sinh & Dòng & 9.218/9.998 (92,20\%)\\
+Backend, bỏ hai package mã sinh & Nhánh & 2.940/4.006 (73,39\%)\\
+\textbf{Backend, các lớp domain} & \textbf{Dòng} & \textbf{482/497 (96,98\%)}\\
+Frontend \code{src}, trừ \code{*.gen.ts} & Dòng & 4.104/4.825 (85,05\%)\\
+Frontend, cùng phạm vi & Nhánh & 3.390/4.193 (80,84\%)\\
+Frontend, cùng phạm vi & Câu lệnh & 4.590/5.500 (83,45\%)\\
+Frontend, cùng phạm vi & Hàm & 1.463/1.661 (88,07\%)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+JaCoCo áp ngưỡng 80\% dòng cho từng lớp domain; trong 28 lớp domain có dòng thực thi, mức thấp nhất là 58/69 dòng (84,06\%), nên NFR-09 đạt. Độ phủ toàn bộ backend thấp (63,99\%) chủ yếu do mã DTO và interface sinh tự động từ OpenAPI; khi loại hai package mã sinh, độ phủ dòng là 92,20\%. \code{mvnw verify} đạt, gồm Spotless, kiểm tra ranh giới Spring Modulith và kiểm tra ngưỡng độ phủ.
+
+\section{Kiểm thử tải}
+
+QA-03 dùng k6 2.0.0 ngày 02/12/2026 trên máy local (16 luồng CPU, 15,2 GiB RAM), cùng máy với backend \code{1f0a02f} và PostgreSQL 17. Kịch bản dùng âm thanh giả lập, vòng 3 giây và pha công bố 500 ms, bao phủ tạo và vào phòng, tải đoạn nhạc và nhận sự kiện qua 10 vòng hết giờ; đoán bài, chat, ghép trận và bảng xếp hạng nằm ngoài kịch bản.
+
+\begin{table}[htbp]
+\centering
+\caption{Kết quả kiểm thử tải (nguồn: QA-03 và DOC-06 mục 3)}\label{tab:load}
+\small
+\begin{tabularx}{\linewidth}{@{}L{3.2cm}L{2.2cm}YL{1.4cm}@{}}
+\toprule
+\textbf{Chỉ số} & \textbf{Ngưỡng} & \textbf{Kết quả local} & \textbf{EC2}\\
+\midrule
+NFR-01 p95 API & < 300 ms & Lượt chính 213,89 ms tổng thể; riêng refresh khoảng 551 ms, tạo phòng 327 ms. Hai lượt kiểm lại 454,67 ms (ngay sau khởi động) và 55,99 ms (backend đang chạy). & Chưa đo\\
+NFR-02 độ trễ sự kiện & < 200 ms & Lượt chính p95 10 ms, lớn nhất 71 ms; lượt kiểm lại lớn nhất 69 ms và 13 ms. & Chưa đo\\
+Tỉ lệ lỗi & < 1\% & 0/2.200 request và 0/20 phòng lỗi; hai lượt kiểm lại 0 lỗi HTTP. & Chưa đo\\
+NFR-03 tải đồng thời & 20 phòng $\times$ 5 người & Giữ đỉnh 20 phòng $\times$ 5 người khoảng 35 giây; hoàn tất 200 vòng và 1.000 kết quả người chơi theo vòng. & Chưa đo\\
+Tài nguyên & Ghi đỉnh CPU, RAM & Đỉnh CPU 100\%; RAM ước tính 10.242 MiB trên toàn máy local. & Chưa đo\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Kết luận thận trọng: NFR-02 và NFR-03 có bằng chứng đạt trong điều kiện local; NFR-01 còn rủi ro ở lần chạy ngay sau khởi động và ở từng endpoint refresh, tạo phòng. Máy local mạnh hơn nhiều so với EC2 \code{t3.micro} 1 GB RAM, nên kết quả local không chứng minh được NFR-01 đến NFR-03 trên hạ tầng triển khai. Phép đo trên EC2 vào giờ thấp điểm theo quy trình của QA-03 chưa được thực hiện tại ngày nộp.
+
+\section{Đối chiếu yêu cầu phi chức năng}
+
+Bảng~\ref{tab:nfr-status} tổng hợp mức độ đạt từng NFR theo bằng chứng có trong kho mã. Trạng thái được đánh giá thận trọng: chỉ ghi ``Đạt'' khi có phép đo trực tiếp đáp ứng ngưỡng.
+
+\begin{longtable}{@{}L{1.5cm}L{3.4cm}L{7.2cm}L{2.4cm}@{}}
+\caption{Tình trạng đáp ứng NFR-01 đến NFR-15 (nguồn: DOC-06, QA-01 mục 6--7, QA-03, SEC-01)}\label{tab:nfr-status}\\
+\toprule
+\textbf{Mã} & \textbf{Ngưỡng} & \textbf{Bằng chứng} & \textbf{Đánh giá}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Mã} & \textbf{Ngưỡng} & \textbf{Bằng chứng} & \textbf{Đánh giá}\\
+\midrule
+\endhead
+NFR-01 & p95 < 300 ms & Local 213,89 ms tổng thể; refresh và tạo phòng vượt ngưỡng & Một phần; EC2 chưa đo\\
+NFR-02 & < 200 ms & Local p95 10 ms & Đạt ở local\\
+NFR-03 & 20 phòng $\times$ 5 người & Local đạt, 0 lỗi & Đạt ở local\\
+NFR-04 & < 1 s & E2E đo dưới 350 ms (QA-01) & Đạt (tự động)\\
+NFR-05 & OWASP Top 10 & SEC-01: 0 Critical, 2 High, 3 Medium, 4 Low còn mở & Chưa đạt trọn vẹn\\
+NFR-06 & 4 trình duyệt, từ 360 px & Chỉ chạy Chromium; thiếu Edge, Firefox, Safari thực tế & Một phần\\
+NFR-07 & Không lộ đáp án & Không lộ qua REST, STOMP, log; SEC-01 BUG-B là kênh phụ dò đáp án qua chat & Chưa đạt đến khi vá BUG-B\\
+NFR-08 & Không race condition & Hàng đợi theo phòng, test tích hợp; SEC-01 BUG-A ảnh hưởng mốc thời gian nhận lệnh & Chưa đạt đến khi vá BUG-A\\
+NFR-09 & Domain $\ge$ 80\%, Modulith & 96,98\%; lớp thấp nhất 84,06\%; Modulith đạt & Đạt\\
+NFR-10 & $\le$ 30 s với người mới & Khoảng 3,5 s trong E2E tự động; UAT chưa thực hiện & Chưa đủ bằng chứng\\
+NFR-11 & p95 $\le$ 3 s, 4G giả lập & Một mẫu 210 ms trên \code{e484b29}; chưa đủ mẫu tính p95 & Chưa đủ bằng chứng\\
+NFR-12 & LCP $\le$ 2,5 s & 0,46 s ở cấu hình chuẩn; 3,1 s khi giả lập 4G chậm & Một phần\\
+NFR-13 & Bàn phím, WCAG 2.1 AA & Kiểm bàn phím và ARIA trong luồng chơi đơn & Đạt cho luồng chơi đơn\\
+NFR-14 & $\ge$ 99\% trong beta & Chưa có số liệu UptimeRobot trong hồ sơ & Chưa đo\\
+NFR-15 & RTO $\le$ 1 h, RPO $\le$ 24 h & Có runbook và script; chưa có biên bản diễn tập & Chưa đủ bằng chứng\\
+\bottomrule
+\end{longtable}
+
+\section{Rà soát bảo mật OWASP}
+
+\subsection{Phạm vi và phương pháp}
+
+SEC-01 rà soát ngày 02/12/2026, cập nhật ngày 03/12/2026, theo danh mục OWASP Top 10 năm 2021 \cite{owasp2021}. Phạm vi gồm 66 operation REST trong \code{openapi.yaml} cùng các route do framework và hạ tầng đăng ký, 19 destination STOMP trong \code{asyncapi.yaml}, vòng đời token và phiên, cấu hình hạ tầng và phụ thuộc. Phương pháp gồm đọc mã nguồn, đối chiếu hợp đồng, chạy công cụ kiểm tra tĩnh và quét phụ thuộc, sau đó kiểm chứng phản biện từng nghi vấn: chỉ xác nhận lỗi khi có bằng chứng trong mã, chỉ bác bỏ khi chỉ ra được dòng mã chặn lỗi.
+
+\subsection{Điểm mạnh được xác nhận}
+
+Nền tảng bảo mật tổng thể được đánh giá tốt: mặc định từ chối mọi request HTTP và STOMP không khớp luật; luật truy cập khai báo theo từng module; kiểm quyền sở hữu tài nguyên ở tầng dữ liệu; quyền quản trị đối chiếu lại với CSDL; token âm thanh HMAC-SHA256 so sánh hằng thời gian, ràng buộc vòng, người chơi, mức và hạn hai phút; refresh token lưu dạng băm SHA-256 và xoay vòng theo family; state OAuth mã hóa AES-GCM; log JSON dùng danh sách mẫu tĩnh. SEC-01 không phát hiện lỗi truy cập trái phép đối tượng (IDOR/BOLA), nâng quyền lên quản trị, giả mạo JWT hay HMAC, XSS phía frontend, hay người ngoài subscribe hoặc gửi lệnh vào phòng không thuộc về mình.
+
+\subsection{Lỗi đã xác nhận}
+
+SEC-01 xác nhận 9 lỗi (0 Critical, 2 High, 3 Medium, 4 Low) và bác bỏ 17 nghi vấn kèm dòng mã chặn lỗi (Bảng~\ref{tab:sec}). Mô tả dưới đây giữ ở mức phòng thủ.
+
+\begin{longtable}{@{}L{1.4cm}L{1.6cm}L{6.1cm}L{5.4cm}@{}}
+\caption{Lỗi bảo mật đã xác nhận (nguồn: SEC-01 mục 0, 4 và DOC-06 mục 7.2)}\label{tab:sec}\\
+\toprule
+\textbf{Mã} & \textbf{Mức} & \textbf{Rủi ro} & \textbf{Hướng xử lý đề xuất}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Mã} & \textbf{Mức} & \textbf{Rủi ro} & \textbf{Hướng xử lý đề xuất}\\
+\midrule
+\endhead
+BUG-A & High & Lệch chuẩn hóa đích lệnh STOMP làm máy chủ có thể phân xử sai thời điểm nhận lệnh, ảnh hưởng công bằng sát hạn (BR-07, NFR-07, NFR-08). & Thống nhất xử lý đích lệnh, chỉ dùng thời điểm server ghi nhận; test tích hợp ở biên thời gian.\\
+BUG-B & High & Kênh phụ: hành vi bộ lọc chat có thể làm lộ thông tin về đáp án trước khi công bố (BR-16, BR-17, NFR-07). & Đóng kênh phụ; Thái chốt hành vi chat theo BR-16; test phản hồi và sự kiện người chơi quan sát được.\\
+BUG-C & Medium & Tạo phòng không giới hạn, phòng chưa kết nối không được dọn, gây áp lực RAM và hàng đợi. & Giới hạn tạo phòng, tự dọn phòng; đo lại trên EC2.\\
+BUG-D & Medium & Khóa hoặc xóa tài khoản chưa thu hồi phiên STOMP đang mở; access token còn hạn vẫn dùng được ở một số REST endpoint sau khi khóa (BR-21, BR-28). & Thu hồi phiên và subscription; Thái chốt phạm vi thu hồi REST.\\
+BUG-F & Medium & Phụ thuộc có advisory đã công bố, đáng chú ý là rủi ro gián đoạn WebSocket của embedded Tomcat. & Nâng phụ thuộc qua ticket giữ file nóng; hồi quy realtime.\\
+BUG-E & Low & Frontend thiếu Content-Security-Policy và Permissions-Policy. & Thử CSP ở chế độ báo cáo rồi bật chặn.\\
+BUG-G & Low & Thiếu giới hạn tần suất ở vào phòng, tìm bài và lệnh STOMP. & Bổ sung giới hạn và test vượt ngưỡng.\\
+BUG-H & Low & Bộ chặn lộ đáp án trong chat bỏ qua tiêu đề thuần phi Latin; 0/1.914 bài seed thuộc nhóm này. & Test chuẩn hóa Unicode; có thể hoãn có thời hạn.\\
+BUG-I & Low & Rời phòng tự nguyện chưa hủy subscription STOMP. & Thu hồi subscription khi rời phòng.\\
+\bottomrule
+\end{longtable}
+
+DOC-06 kết luận cần bằng chứng vá và hồi quy BUG-A, BUG-B trước khi đề nghị phát hành; BUG-C, BUG-D, BUG-F cần được ưu tiên trên ứng viên phát hành; các lỗi Low nếu hoãn phải có quyết định của Thái, biện pháp giảm thiểu và mốc theo dõi. Bước tái hiện chi tiết được lưu ngoài kho mã công khai để tránh lộ cách khai thác trước khi vá.
+
+\section{Lỗi đã sửa trong giai đoạn hoàn thiện}
+
+DOC-06 ghi nhận mười một mục sửa lỗi đã hợp nhất vào \code{main} (qua mười hai PR), mỗi mục có test hồi quy hoặc bằng chứng diff. Một số ví dụ: MEL-137 (PR \#59) che token audio có thể xuất hiện trong trường \code{instance} của phản hồi lỗi; MEL-148 (PR \#73) sửa lỗi backend không khởi động khi bật seed kho nhạc; MEL-129 (PR \#34) sửa định tuyến SPA trên Vercel khi tải lại đường dẫn con; MEL-113 (PR \#111, \#124) sửa cấu hình Google OAuth trong Compose production và luồng đăng nhập khi còn cookie phiên cũ; MEL-97 (PR \#139 đến \#141) bổ sung điều hướng header và sửa vị trí cuộn khi chuyển trang. Các PR của MEL-97 chưa xử lý chín lỗi của SEC-01.

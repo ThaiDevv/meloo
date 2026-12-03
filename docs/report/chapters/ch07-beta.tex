@@ -1,0 +1,170 @@
+\chapter{Kết quả beta và đánh giá sản phẩm}\label{chap:beta}
+
+\section{Nguyên tắc trình bày số liệu}
+
+Tài liệu beta kín hiện có mở đầu bằng cảnh báo rằng toàn bộ người tham gia, câu trả lời, số liệu, nhật ký trận và lỗi trong tài liệu là \emph{kịch bản mô phỏng} được soạn để hoàn thiện biểu mẫu theo quyết định của Thái ngày 05/11/2026, ``không phải bằng chứng người dùng thật và không được dùng để kết luận KPI hay giả thuyết sản phẩm''. Tài liệu UAT có đủ mười kịch bản và biểu mẫu nhưng ghi rõ đợt UAT \emph{chờ thực hiện}. Vì vậy báo cáo tuân theo ba quy tắc:
+\begin{enumerate}
+\item Không trích bất kỳ con số nào từ phần có nhãn mô phỏng (ví dụ điểm trung bình F1, F2, F5 trong bảng mô phỏng) như kết quả beta.
+\item Số liệu người dùng thật chỉ lấy từ dashboard quản trị trên môi trường production (đọc ngày 03/12/2026). Hạng mục nào chưa có dữ liệu thì ghi ``Chưa thực hiện'' hoặc ``Chưa đo'', không ước lượng.
+\item Kết luận về KPI và giả thuyết H1 đến H4 chỉ dựa trên số liệu thật; chỉ số không đạt được ghi đúng là không đạt.
+\end{enumerate}
+
+\section{Kết quả kỹ thuật đã kiểm chứng}
+
+\subsection{Mức độ hoàn thành yêu cầu chức năng}
+
+Bảng~\ref{tab:fr-delivery} đối chiếu 19 FR với PR đã hợp nhất vào \code{main}. Cột ``Ghi chú'' nêu các giới hạn đã biết tại commit \code{1081c2e}.
+
+\begin{longtable}{@{}L{1.3cm}L{4.6cm}L{2.2cm}L{6.4cm}@{}}
+\caption{Đối chiếu yêu cầu chức năng với PR đã hợp nhất (nguồn: lịch sử \texttt{main}, QA-04 mục 1.2, DOC-06)}\label{tab:fr-delivery}\\
+\toprule
+\textbf{FR} & \textbf{Tính năng} & \textbf{PR chính} & \textbf{Ghi chú}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{FR} & \textbf{Tính năng} & \textbf{PR chính} & \textbf{Ghi chú}\\
+\midrule
+\endhead
+FR-01 & Chơi ngay bằng biệt danh & S1 (identity) & Khách bị chặn ở ghép trận theo BR-20.\\
+FR-02 & Đăng nhập Google, gộp dữ liệu khách & \#102, \#111, \#124 & Hai PR sửa cấu hình OAuth production và luồng khi còn cookie cũ.\\
+FR-03 & Đăng nhập Facebook, xóa tài khoản & \#118, \#135 & Nút Facebook chỉ hiện khi bật cờ \code{VITE_FEATURE_FACEBOOK}.\\
+FR-04 & Hồ sơ người chơi & \#104, \#112, \#113, \#115 & Thiết lập hồ sơ lần đầu bắt buộc (migration V13).\\
+FR-05, FR-06 & Kho nhạc, tìm không dấu & S1 (catalog) & Seed 1.914 bài theo SEC-01.\\
+FR-07 & Chơi đơn luyện tập & \#52, \#50, \#85, \#87 & Chỉ còn chế độ luyện tập sau luật xếp hạng 01/11.\\
+FR-08 & Thử thách hằng ngày & \#98, \#107, \#109 & ---\\
+FR-09 & Phòng riêng realtime & \#54, \#75, \#76, \#88, \#84 & Ca E2E phòng nhiều người chưa đạt ở \code{646ded0} (Chương~\ref{chap:testing}).\\
+FR-10 & Phòng công khai, ghép trận & \#100, \#105, \#108 & ---\\
+FR-11 & Chat chữ, chặn lộ đáp án, từ cấm & \#74, \#86 & Nút báo cáo tin nhắn đang vô hiệu hóa (tiêu chí AC3 được PO hoãn); SEC-01 BUG-B còn mở.\\
+FR-12 & Voice chat & --- & Đã bỏ ngày 14/11/2026.\\
+FR-13 & Lịch sử, thống kê & \#104 & ---\\
+FR-14 & Bảng xếp hạng & \#103 & Toàn thời gian theo điểm rank và bảng theo ngày.\\
+FR-15 & Huy hiệu & \#119, \#120 & Mười huy hiệu do PO duyệt ngày 16/11/2026.\\
+FR-16 & Dashboard, kho nhạc, bộ đề & \#101, \#122 & ---\\
+FR-17 & Người dùng, kiểm duyệt, nhật ký & \#121, \#123 & Tràn ngang hộp thoại khóa ở 360 px (DOC-06).\\
+FR-18 & Song ngữ vi/en, từ 360 px & Nhiều PR & CI kiểm tra đủ khóa dịch hai ngôn ngữ.\\
+FR-19 & PWA & \#125 & Cài đặt trên thiết bị thật chuyển sang UAT.\\
+\bottomrule
+\end{longtable}
+
+Như vậy, mọi FR còn hiệu lực đều đã có mã nguồn trên \code{main}. Mức hoàn thành ở đây chỉ nghĩa là tính năng đã được hợp nhất qua review và CI; tính đúng đắn với người dùng thật còn chờ UAT.
+
+\subsection{Những gì đã chứng minh được bằng kỹ thuật}
+
+\begin{itemize}
+\item \textbf{Luật chơi và công bằng:} 851/851 ca backend đạt, độ phủ dòng domain 96,98\%; công thức điểm, combo, chuẩn hóa tên bài và máy trạng thái vòng có test unit. Đáp án không lộ qua REST, sự kiện STOMP hay log theo SEC-01, trừ kênh phụ BUG-B còn mở.
+\item \textbf{Kiến trúc:} Spring Modulith không báo vi phạm ranh giới module; 14 migration chạy được từ CSDL trống trong test tích hợp.
+\item \textbf{Tải:} 20 phòng $\times$ 5 người với 0 lỗi trên máy local; chưa đo trên EC2.
+\item \textbf{Trải nghiệm vào chơi:} khoảng 3,5 giây từ mở web đến nghe đoạn nhạc trong E2E tự động; một mẫu 210 ms từ link mời đến sảnh; LCP trang chủ 0,46 giây ở cấu hình chuẩn.
+\end{itemize}
+
+\section{Kế hoạch và tình trạng beta}
+
+\subsection{Beta kín (BIZ-06)}
+
+Beta kín được thiết kế để trả lời ba câu hỏi trước khi mở công khai: người mới có vào phòng và chơi được chỉ từ một link mời không; luồng nghe, đoán, chat, bảng điểm có ổn định trong một trận thật không; và điều gì khiến người chơi muốn quay lại. Điều kiện hoàn tất gồm 10--15 người chơi phòng riêng trên production, biểu mẫu năm câu F1 đến F5 có phản hồi gốc, quan sát trực tiếp 1--2 trận, và mỗi lỗi có ticket Bug.
+
+\begin{table}[htbp]
+\centering
+\caption{Biểu mẫu phản hồi beta kín F1--F5 (nguồn: BIZ-06 mục 3.1)}\label{tab:beta-form}
+\small
+\begin{tabularx}{\linewidth}{@{}L{1cm}L{3cm}Y@{}}
+\toprule
+\textbf{Câu} & \textbf{Chủ đề} & \textbf{Nội dung}\\
+\midrule
+F1 & Vào phòng & Mức dễ khi vào phòng từ link mời và sẵn sàng chơi (thang 1--5).\\
+F2 & Ổn định & Mức ổn định của đoạn nhạc, ô đoán, đồng hồ, bảng điểm (thang 1--5).\\
+F3 & Giá trị chính & Phần thích nhất: nghe mở dần, thi điểm, vào bằng link, chat, khác.\\
+F4 & Điểm ma sát & Lỗi hoặc bước khó hiểu (câu trả lời mở).\\
+F5 & Ý định quay lại & Muốn chơi lại với nhóm bạn (thang 1--5).\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Tình trạng theo chính tài liệu BIZ-06: cả ba yêu cầu nghiệm thu về người chơi, biểu mẫu và ticket Bug đều ``Chưa đạt''; chỉ có cấu trúc báo cáo là ``Đạt''. Tại ngày nộp, hồ sơ dự án chưa có biểu mẫu F1--F5 đã thu, ghi chú quan sát trận hay ticket Bug từ một buổi beta kín thật (Bảng~\ref{tab:beta-closed}).
+
+\begin{table}[htbp]
+\centering
+\caption{Kết quả beta kín tại ngày nộp}\label{tab:beta-closed}
+\small
+\begin{tabularx}{\linewidth}{@{}L{6.2cm}Y@{}}
+\toprule
+\textbf{Chỉ số} & \textbf{Kết quả thực tế}\\
+\midrule
+Ngày chạy, commit triển khai & Chưa thực hiện, chưa có dữ liệu ghi nhận\\
+Số người được mời / tham gia / chơi hết trận & Chưa thực hiện, chưa có dữ liệu ghi nhận\\
+F1 vào phòng, trung bình (n) & Chưa thực hiện, chưa có dữ liệu ghi nhận\\
+F2 ổn định, trung bình (n) & Chưa thực hiện, chưa có dữ liệu ghi nhận\\
+F3 phân bố lựa chọn & Chưa thực hiện, chưa có dữ liệu ghi nhận\\
+F5 ý định quay lại, trung bình (n) & Chưa thực hiện, chưa có dữ liệu ghi nhận\\
+Lỗi đã tái hiện và mã ticket Bug & Chưa thực hiện, chưa có dữ liệu ghi nhận\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Ba lỗi nháp BETA-01 đến BETA-03 trong BIZ-06 (âm thanh Safari iOS ở lần chạm đầu, bàn phím di động che ô gợi ý, trạng thái sẵn sàng sau tải lại trang) đều thuộc phần mô phỏng và có trạng thái ``chờ tái hiện thật''. Báo cáo không coi chúng là lỗi đã phát hiện; chúng chỉ là các điểm nên quan sát khi chạy beta thật.
+
+\subsection{Beta công khai và KPI (BIZ-07)}
+
+Beta công khai đo năm KPI đặt ra từ BIZ-02. Định nghĩa ``người chơi quay lại'' được chốt trước: người chơi là tài khoản hoặc khách đã chơi xong ít nhất một trận hay một lượt thử thách ngày, không tính tài khoản ADMIN và tài khoản thử nghiệm; mẫu số là người có lần chơi đầu tiên chậm nhất ngày 27/11; tử số là người chơi vào ít nhất hai ngày khác nhau trong kỳ, tính theo giờ Việt Nam. Giới hạn đã biết: khách đổi trình duyệt hoặc xóa dữ liệu bị đếm thành người mới, nên tỷ lệ thật có thể cao hơn số đo.
+
+\begin{table}[htbp]
+\centering
+\caption{KPI sử dụng thật so với mục tiêu (mục tiêu: BIZ-02 mục 7; số liệu: dashboard quản trị production, đọc ngày 03/12/2026)}\label{tab:kpi}
+\small
+\begin{tabularx}{\linewidth}{@{}L{4.3cm}L{1.7cm}YL{2.3cm}@{}}
+\toprule
+\textbf{Chỉ số} & \textbf{Mục tiêu} & \textbf{Kết quả thực tế} & \textbf{Đánh giá}\\
+\midrule
+Phản hồi khảo sát nhu cầu & $\ge$ 50 & Chưa có bản xuất kết quả khảo sát trong hồ sơ dự án & Chưa đo\\
+Tài khoản đăng ký & $\ge$ 30 & 9 tài khoản (có thể gồm tài khoản quản trị và tài khoản thử nghiệm) & Không đạt\\
+Trận đã chơi & $\ge$ 100 & Khoảng 7 trận trong 30 ngày gần nhất (cộng từ biểu đồ ``Matches per day'') & Không đạt\\
+Người chơi quay lại $\ge$ 2 ngày & $\ge$ 30\% & Dashboard hiển thị N/A vì chưa cấu hình ngày bắt đầu beta & Chưa đo\\
+Điểm hài lòng CSAT (1--5) & $\ge$ 4,0 & Chưa thu biểu mẫu & Chưa đo\\
+Độ sẵn sàng (NFR-14) & $\ge$ 99\% & Chưa có số liệu UptimeRobot trong hồ sơ & Chưa đo\\
+Tỷ lệ trận chọn bộ đề nhạc Việt (H2) & Không đặt ngưỡng & Dashboard chưa có chỉ số này & Chưa đo\\
+Lượt bấm ``Chia sẻ'' thử thách ngày (H3) & Không đặt ngưỡng & Dashboard chưa có chỉ số này & Chưa đo\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Một số chỉ số khác trên dashboard cùng ngày: 1 người chơi trong 7 ngày gần nhất; 1 người chơi thử thách ngày hôm đó; tỷ lệ khách chuyển thành tài khoản 33,3\% (1/3 người chơi); kho nhạc đang bật 2.022 bài, 0 bài bị vô hiệu hóa; 0 báo cáo chat đang mở. Biểu đồ người chơi theo ngày có giá trị lớn nhất là 2 người/ngày. Như vậy, quy mô sử dụng thật rất nhỏ so với mục tiêu: các KPI đo được đều không đạt, và chưa đủ dữ liệu để kết luận về tỷ lệ quay lại hay mức hài lòng.
+
+\section{Kiểm thử chấp nhận người dùng (UAT)}
+
+QA-04 xây dựng mười kịch bản chấp nhận UAT-01 đến UAT-10, truy vết đến use case, FR, NFR và BR (Bảng~\ref{tab:uat}). Đợt UAT được đánh giá đạt khi có ít nhất 10 người dùng beta hoàn tất (mỗi kịch bản UAT-01 đến UAT-09 có ít nhất 5 lượt; UAT-10 do quản trị viên thực hiện), không còn lỗi Critical hay High chưa có hướng xử lý, ít nhất 5 người mới đạt NFR-10 và CSAT từ 4,0 trở lên.
+
+\begin{longtable}{@{}L{1.6cm}L{8.2cm}L{5.1cm}@{}}
+\caption{Mười kịch bản UAT và kết quả tại ngày nộp (nguồn: QA-04 mục 2.1)}\label{tab:uat}\\
+\toprule
+\textbf{Mã} & \textbf{Kịch bản} & \textbf{Kết quả thực tế}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Mã} & \textbf{Kịch bản} & \textbf{Kết quả thực tế}\\
+\midrule
+\endhead
+UAT-01 & Vào chơi tức thì với tư cách khách, đo NFR-10 & Chưa thực hiện\\
+UAT-02 & Chơi đơn luyện tập: 5 mức nghe, tìm không dấu, combo, khôi phục trận & Chưa thực hiện\\
+UAT-03 & Thử thách ngày và chia sẻ kết quả không lộ đáp án & Chưa thực hiện\\
+UAT-04 & Đăng nhập Google/Facebook, thiết lập hồ sơ, gộp dữ liệu khách, xóa tài khoản & Chưa thực hiện\\
+UAT-05 & Phòng riêng: tạo phòng, link mời, sảnh, thi đấu, chơi lại & Chưa thực hiện\\
+UAT-06 & Chat: chặn lộ đáp án, lọc từ cấm, giới hạn tốc độ & Chưa thực hiện\\
+UAT-07 & Phòng công khai và ghép trận nhanh tính điểm rank & Chưa thực hiện\\
+UAT-08 & Hồ sơ, lịch sử trận, huy hiệu, bảng xếp hạng & Chưa thực hiện\\
+UAT-09 & Song ngữ, sáng/tối, di động từ 360 px, bàn phím, PWA & Chưa thực hiện\\
+UAT-10 & Quản trị: dashboard, kho nhạc, bộ đề, người dùng, kiểm duyệt, nhật ký & Chưa thực hiện\\
+\midrule
+Tổng hợp & Số người tham gia; NFR-10 (trung vị, số người đạt); CSAT; NPS; số lỗi theo mức & Chưa có dữ liệu\\
+\bottomrule
+\end{longtable}
+
+\section{Đánh giá sản phẩm}
+
+Từ bằng chứng hiện có, có thể đánh giá sản phẩm ở mức kỹ thuật như sau:
+\begin{itemize}
+\item \textbf{Điểm mạnh đã kiểm chứng:} đủ tính năng cho mọi FR còn hiệu lực; luật chơi được kiểm thử kỹ ở tầng domain; nguyên tắc server là trọng tài được thiết kế xuyên suốt và được rà soát độc lập; kiến trúc module rõ ràng, tự kiểm tra trong CI; khả năng chịu tải mục tiêu có bằng chứng ở môi trường local.
+\item \textbf{Điểm yếu đã biết:} hai lỗi bảo mật High ảnh hưởng trực tiếp tính công bằng (BUG-A, BUG-B) chưa vá; ca E2E phòng nhiều người chưa ổn định ở mốc mới nhất; chưa kiểm trên Edge, Firefox, Safari thực tế; chưa đo tải trên EC2; chưa diễn tập khôi phục.
+\item \textbf{Về người dùng thật:} quy mô sử dụng rất nhỏ (9 tài khoản, khoảng 7 trận trong 30 ngày) và các KPI đo được đều không đạt mục tiêu. Khảo sát, beta kín và UAT chưa được thực hiện có ghi nhận, nên mức hài lòng, tỷ lệ quay lại và các giả thuyết H1 đến H4 chưa được kiểm chứng. Đây là khoảng trống lớn nhất của đồ án ở góc độ khởi nghiệp.
+\end{itemize}
+
+Nguyên nhân chính là thời gian dành cho phát triển và kiểm thử kỹ thuật chiếm gần hết bảy sprint, trong khi việc tuyển người dùng beta và tổ chức UAT không được lên lịch đủ sớm. Hướng khắc phục được đưa vào giai đoạn đầu sau phát hành (Chương~\ref{chap:business}, mục lộ trình): cấu hình ngày bắt đầu beta trên dashboard, phát lại khảo sát, tổ chức UAT với tối thiểu 10 người theo bộ kịch bản đã soạn, rồi mới đánh giá lại giả thuyết và mức giá.

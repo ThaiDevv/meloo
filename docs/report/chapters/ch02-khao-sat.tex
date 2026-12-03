@@ -1,0 +1,123 @@
+\chapter{Khảo sát và phân tích nghiệp vụ}\label{chap:survey}
+
+\section{Phân tích đối thủ}
+
+\subsection{Phương pháp}
+
+Sáu sản phẩm được chọn thuộc ba nhóm: game đoán nhạc (web và ứng dụng), nền tảng quiz chung, và ứng dụng nghe nhạc có mini-game. Tiêu chí so sánh gồm ngôn ngữ giao diện, có nhạc Việt hay không, chơi nhiều người realtime, voice, thử thách ngày, giá và cách đoán. Thông tin lấy từ trang chính thức, kho ứng dụng hoặc báo công nghệ, kết hợp với kết quả Thái chơi thử SongTrivia, SongPop và Kahoot! ngày 19/10/2026 và kiểm chứng trực tiếp trang musci.io ngày 02/11/2026 \cite{competitor-log}. Thông tin không tìm thấy trong nguồn công khai được ghi là ``không thấy'', không suy ra thành ``không có''.
+
+Giới hạn của phương pháp: Heardle đã đóng cửa nên chỉ đọc được tài liệu lưu trữ; Spotify Music Quiz chưa mở tại Việt Nam nên chỉ đọc thông cáo báo chí; giá và tính năng có thể thay đổi theo khu vực và thời gian.
+
+\subsection{Sản phẩm được chọn và bảng so sánh}
+
+\begin{table}[htbp]
+\centering
+\caption{So sánh Meloo với sáu sản phẩm (nguồn: BIZ-04/BIZ-09 mục 3, truy cập 19/10--02/11/2026)}\label{tab:competitors}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}L{2.25cm}L{2.1cm}L{2.2cm}L{2.4cm}L{1.9cm}Y@{}}
+\toprule
+\textbf{Sản phẩm} & \textbf{Giao diện tiếng Việt} & \textbf{Nhạc Việt} & \textbf{Nhiều người realtime} & \textbf{Thử thách ngày} & \textbf{Cách đoán}\\
+\midrule
+SongTrivia (web) & Không (9 ngôn ngữ) \cite{songtrivia-about} & Không, theo chơi thử & Có, phòng mời bằng link hoặc mã \cite{songtrivia-friends} & Có \cite{songtrivia-about} & Trả lời nhanh; có chế độ gõ có gợi ý\\
+SongPop (app) & Không (17 ngôn ngữ) \cite{songpop-appstore} & Không có playlist nhạc Việt, theo chơi thử & Có, đấu 1-1 và phòng riêng trên app & Không thấy & Chọn 1 trong 4 \cite{wiki-songpop}\\
+Heardle (đã đóng) & Không kiểm chứng được & Không thấy & Không thấy & Có, ``song of the day'' \cite{exclaim2023} & Gõ tên bài, đoạn mở dần 1--16 giây \cite{wiki-heardle}\\
+musci.io (web) & Có \cite{musci} & Không thấy & Không, chỉ chơi đơn & Không thấy & Chọn 1 trong 4, đoạn 30 giây\\
+Kahoot! (quiz chung) & Có (18 ngôn ngữ) \cite{kahoot-home} & Có quiz do người dùng tạo, theo chơi thử & Có, tối đa 10 người ở gói miễn phí & Không thấy & Chọn đáp án trong quiz soạn sẵn\\
+Spotify Music Quiz & Không (tiếng Anh, Tây Ban Nha) \cite{spotify-quiz} & Không thấy; chưa có Việt Nam & Không thấy & Không thấy & Câu đố nhiều dạng\\
+\midrule
+\textbf{Meloo} & Có (vi/en) & Có, lọc theo quốc gia, ca sĩ, thập niên & Có, phòng 2--5 người (BR-11) & Có (BR-25, Should) & Tìm trên toàn kho, không dấu; mở dần 2--30 giây\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Bảng~\ref{tab:competitors} cho thấy không có sản phẩm nào trong danh sách vừa là game đoán nhạc chuyên biệt, vừa có giao diện tiếng Việt và nhạc Việt, vừa có phòng realtime mở bằng link. Kahoot! là đối thủ duy nhất vừa có tiếng Việt vừa có nội dung nhạc Việt, nhưng đó là nền tảng quiz chung: mỗi quiz là bộ câu hỏi tĩnh soạn sẵn, không thấy cơ chế nghe mở dần theo mức điểm \cite{kahoot-home,kahoot-music}. Về voice, không đối thủ nào trong bảng có voice tích hợp; Meloo cũng không có voice sau khi bỏ FR-12 ngày 14/11/2026, chỉ có chat chữ.
+
+\subsection{Ba điểm khác biệt của Meloo}
+
+\begin{enumerate}
+\item \textbf{Game đoán nhạc Việt, bằng tiếng Việt.} Kho bài lọc theo quốc gia, ca sĩ, thập niên và tìm tên bài không dấu (BR-05). Điểm này là bằng chứng sơ bộ cho H2.
+\item \textbf{Phòng của nhóm bạn trong một trang web:} mã phòng 6 ký tự hoặc link (BR-11), chơi ngay không cần tài khoản (BR-20), chat chữ tự chặn lộ đáp án (BR-16).
+\item \textbf{Luật ``nghe càng ít, điểm càng cao'' cho cả chơi đơn lẫn nhiều người:} năm mức nghe, điểm cơ bản 1.000 xuống 200, thưởng tốc độ và combo (BR-01, BR-02, BR-07, BR-08); đoán sai hay ``Nghe thêm'' đều tụt mức (BR-04).
+\end{enumerate}
+
+Các điểm khác biệt này là khoảng trống tính năng quan sát được trong nhóm sản phẩm đã khảo sát, mới là bằng chứng sơ bộ. Nhu cầu thật của người dùng phải được chứng minh bằng khảo sát và số liệu beta.
+
+\subsection{Điểm Meloo kém đối thủ và bài học}
+
+Báo cáo ghi nhận thẳng thắn bốn điểm yếu (BIZ-04 mục 5): kho nhạc nhỏ và phụ thuộc API (SongPop có hơn 100.000 đoạn nhạc có bản quyền \cite{songpop-appstore}), chưa có ứng dụng di động gốc (chỉ có web responsive và PWA), ít nội dung soạn sẵn (SongTrivia có hơn 200 quiz miễn phí \cite{songtrivia-home}), và rủi ro đối thủ lớn vào thị trường khi Spotify mở rộng Music Quiz \cite{spotify-quiz}.
+
+Ba bài học rút ra định hướng sản phẩm:
+\begin{itemize}
+\item \textbf{Thử thách ngày giữ chân nhưng không đủ làm sản phẩm.} Heardle được Spotify mua nhưng vẫn bị đóng sau khoảng 10 tháng \cite{bgr2023,wiki-heardle}. Với Meloo, thử thách ngày là tính năng phụ (Should); lõi là phòng chơi nhóm.
+\item \textbf{Bản miễn phí phải đủ cho một nhóm bạn.} Kahoot! giới hạn 10 người ở gói miễn phí \cite{kahoot-home}; phòng 2--5 người của Meloo nằm gọn trong mức miễn phí.
+\item \textbf{Khác biệt dễ bị sao chép.} Từng điểm khác biệt đều có đối thủ làm được một phần. Lợi thế của Meloo là gộp cả ba cho người dùng Việt, và cần số liệu để chứng minh nhóm người dùng này có thật.
+\end{itemize}
+
+\section{Khảo sát nhu cầu người dùng}
+
+\subsection{Thiết kế khảo sát}
+
+Khảo sát dùng biểu mẫu Google Form gồm 12 câu (K1 đến K12) thiết kế ở BIZ-03 (MEL-19), dự kiến phát từ 25/10/2026 đến hết 08/11/2026 qua nhóm học tập sinh viên, nhóm nghe nhạc trên Facebook và mạng lưới bạn bè. Mục tiêu tối thiểu là 50 phản hồi hợp lệ. Bảng~\ref{tab:survey-questions} tóm tắt vai trò từng câu hỏi.
+
+\begin{table}[htbp]
+\centering
+\caption{Cấu trúc câu hỏi khảo sát K1--K12 (nguồn: BIZ-05 mục 3, 7)}\label{tab:survey-questions}
+\small
+\begin{tabularx}{\linewidth}{@{}L{1.4cm}YL{2.6cm}@{}}
+\toprule
+\textbf{Câu} & \textbf{Nội dung} & \textbf{Phục vụ}\\
+\midrule
+K1 & Tần suất chơi game online cùng bạn bè trong 3 tháng qua & H1 vế 1\\
+K2 & Kênh trò chuyện khi chơi cùng nhau (Discord, Messenger/Zalo, voice trong game, chat chữ) & Bối cảnh H1\\
+K3 & Rào cản khi thử game mới cùng bạn bè (tối đa 3 lựa chọn) & H1 vế 2\\
+K4, K5 & Đã từng chơi game đoán nhạc chưa; thể loại muốn đoán (tối đa 2) & H2 vế 1\\
+K6 & Điểm còn thiếu ở game đoán nhạc đã chơi & H2 vế 2\\
+K7, K8 & Thói quen chơi mini-game hằng ngày; thói quen chia sẻ kết quả & H3\\
+K9, K10 & Từng làm người tổ chức; mức quan tâm dùng game đoán nhạc khởi động & H4\\
+K11 & Tính năng và mức giá sẵn sàng chi trả (0 đ; 19.000--29.000 đ; 49.000--69.000 đ; trên 99.000 đ) & Kế hoạch kinh doanh\\
+K12 & Nhóm tuổi và nghề nghiệp & Nhân khẩu học\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Quy tắc làm sạch dữ liệu được đặt trước: loại phản hồi hoàn thành dưới 35 giây hoặc chọn cùng một đáp án xuyên suốt, loại câu trả lời tự do vô nghĩa và phản hồi mâu thuẫn nội tại (ví dụ chưa từng chơi game đoán nhạc nhưng lại đánh giá điểm chưa hài lòng của game đã chơi).
+
+\subsection{Hạn chế của mẫu}
+
+Khảo sát lấy mẫu thuận tiện qua nhóm sinh viên công nghệ thông tin, bạn bè và hội nhóm nghe nhạc, nên đại diện tốt cho người trẻ nhưng không bao quát các nhóm tuổi khác. Người quan tâm âm nhạc và hay chơi game nhóm có xu hướng hoàn thành khảo sát cao hơn (thiên lệch tự chọn). Vì vậy kết quả khảo sát chỉ có giá trị định hướng cho MVP và cần được kiểm chứng chéo bằng hành vi thật trong beta.
+
+\subsection{Tình trạng số liệu khảo sát}\label{sec:survey-status}
+
+Tại ngày nộp, tài liệu BIZ-05 mới có khung phân tích và ngưỡng; hồ sơ dự án chưa có bản xuất kết quả Google Form. Báo cáo không suy diễn hay ước lượng các tỷ lệ này, nên chưa thể kết luận về giả thuyết H1 đến H4 bằng khảo sát (Bảng~\ref{tab:survey-results}).
+
+\begin{table}[htbp]
+\centering
+\caption{Kết quả kiểm chứng giả thuyết bằng khảo sát tại ngày nộp}\label{tab:survey-results}
+\small
+\begin{tabularx}{\linewidth}{@{}L{1cm}L{5.4cm}YL{2.1cm}@{}}
+\toprule
+\textbf{Mã} & \textbf{Chỉ số cần đo} & \textbf{Kết quả thực tế} & \textbf{Kết luận}\\
+\midrule
+--- & Số phản hồi hợp lệ (mục tiêu $\ge$ 50) & Chưa có bản xuất kết quả & Chưa kết luận\\
+H1 & Tỷ lệ K1 ($\ge$ 50\%) và K3 ($\ge$ 40\%) & Chưa có bản xuất kết quả & Chưa kết luận\\
+H2 & Tỷ lệ K5 ($\ge$ 60\%) và K6 ($\ge$ 40\%) & Chưa có bản xuất kết quả & Chưa kết luận\\
+H3 & Tỷ lệ K7 ($\ge$ 30\%) và K8 ($\ge$ 40\%) & Chưa có bản xuất kết quả & Chưa kết luận\\
+H4 & Tỷ lệ K9 ($\ge$ 20\%) và K10 ($\ge$ 50\% trong nhóm K9) & Chưa có bản xuất kết quả & Chưa kết luận\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Kế hoạch xử lý khi giả thuyết bị bác bỏ đã được định trước ở BIZ-02: nếu H2 sai (người chơi thích nhạc US-UK hơn) thì giữ sản phẩm nhưng đổi bộ đề mặc định và thông điệp; nếu H1 sai thì nhấn mạnh chơi đơn và thử thách ngày thay vì phòng nhóm; nếu H4 không đạt thì gói Host ở kế hoạch kinh doanh (Chương~\ref{chap:business}) phải hạ xuống thành giả thuyết cần thử thêm.
+
+\section{Phân tích nghiệp vụ}
+
+Từ bài toán và kết quả phân tích đối thủ, nghiệp vụ của Meloo được tổ chức quanh bốn luồng chính. Mỗi luồng gắn với các quy tắc nghiệp vụ được đặc tả đầy đủ ở Chương~\ref{chap:srs}.
+
+\begin{enumerate}
+\item \textbf{Một vòng đoán bài.} Server chọn bài, cấp đoạn nhạc mức 2 giây. Người chơi nghe lại không giới hạn (BR-03), bấm ``Nghe thêm'' hoặc đoán sai thì mở mức kế tiếp (BR-04). Đáp án chọn từ ô gợi ý tìm trên toàn kho; đoán đúng khi tên bài trùng sau chuẩn hóa bỏ dấu, viết thường, bỏ phần trong ngoặc và phần ghi phiên bản (BR-05). Chọn đúng ca sĩ nhưng sai bài thì nhận gợi ý ``Đúng ca sĩ!'' và vẫn tính là sai (BR-06). Hết vòng, hệ thống công bố đáp án và link nghe đầy đủ (BR-29).
+\item \textbf{Phòng nhiều người.} Chủ phòng tạo phòng riêng hoặc công khai, mời bạn bằng mã 6 ký tự hoặc link (BR-11). Khi có từ 2 người và tất cả sẵn sàng, chủ phòng bắt đầu trận 5, 10 hoặc 15 vòng (BR-09, BR-12). Mỗi vòng tối đa 45 giây theo đồng hồ server, mỗi người tự mở mức nghe của mình (BR-07). Hết trận cả phòng về sảnh để chơi tiếp.
+\item \textbf{Ghép trận xếp hạng.} Người chơi đã đăng nhập ghép trận nhanh vào phòng 2--5 người do hệ thống chọn; đếm ngược 30 giây khi có người thứ hai (BR-13). Điểm rank cộng trừ theo thứ hạng với bảng cố định và sàn 0 (BR-24).
+\item \textbf{Vận hành và kiểm duyệt.} Quản trị viên nhập bài, quản lý bộ đề, vô hiệu hóa bài lỗi preview (BR-27), xử lý báo cáo vi phạm bằng bỏ qua, khóa hoặc thêm từ cấm; mọi thao tác ghi nhật ký (BR-28).
+\end{enumerate}
+
+Ba nguyên tắc dùng để chốt các quy tắc này (\code{docs/srs/02-business-rules.md} mục 1) là: không ai phải chờ vô ích; không thắng được bằng mẹo, server là trọng tài; và làm được trong MVP, không thêm hạ tầng mới như bot, chế độ khán giả hay Redis.

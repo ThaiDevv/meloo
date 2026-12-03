@@ -1,7 +1,7 @@
 # Báo cáo cuối kỳ (DOC-08 · MEL-101)
 
 - [`MELOO-Bao-cao-cuoi-ky.pdf`](MELOO-Bao-cao-cuoi-ky.pdf): báo cáo cuối kỳ chín chương, biên dịch bằng XeLaTeX từ [`docs/report/`](../report/) (đối chiếu `main` tại `1081c2e`).
-- Build lại: `docs/report/build.sh`. Hạng mục chưa thực hiện tại ngày nộp liệt kê ở Phụ lục B của báo cáo.
+- Build lại: `docs/report/build.sh`. Hạng mục chưa thực hiện tại ngày nộp được ghi "Chưa thực hiện" ngay trong chương liên quan.
 
 ---
 

@@ -11,7 +11,7 @@ Mã nguồn LaTeX của báo cáo cuối kỳ. Bản PDF đã biên dịch nằm
 | `preamble.tex` | Khổ giấy, font, định dạng chương, bảng, hình, macro `\pending{}` và `\meloofig{}` |
 | `frontmatter/` | Trang bìa, nhận xét của giảng viên, lời cam đoan, lời cảm ơn, tóm tắt, từ viết tắt |
 | `chapters/ch01..ch09-*.tex` | Chín chương nội dung |
-| `backmatter/` | Tài liệu tham khảo và ba phụ lục (truy vết số liệu, danh sách chờ điền, cách build) |
+| `backmatter/` | Tài liệu tham khảo |
 | `build.sh` | Biên dịch bằng XeLaTeX ba lượt trong thư mục tạm, chỉ chép PDF ra `docs/submissions/` |
 
 Hình lấy trực tiếp từ `docs/uml/` và `docs/architecture/data/` (khai báo `\graphicspath` trong `preamble.tex`), nên khi sơ đồ được cập nhật chỉ cần build lại.
@@ -29,8 +29,8 @@ Script dừng với mã lỗi khác 0 nếu XeLaTeX lỗi hoặc còn tham chi�
 
 ## Khi có số liệu mới
 
-Số liệu người dùng thật lấy từ dashboard quản trị production (đọc ngày 03/12/2026). Các hạng mục chưa thực hiện (khảo sát, beta kín, UAT, k6 trên EC2, uptime) được ghi là "Chưa thực hiện" hoặc "Chưa đo" và liệt kê ở Phụ lục B. Khi có số liệu thật, cập nhật chương 2, 6, 7, 9 và Phụ lục B rồi chạy lại `build.sh`.
+Số liệu người dùng thật lấy từ dashboard quản trị production (đọc ngày 03/12/2026). Các hạng mục chưa thực hiện (khảo sát, beta kín, UAT, k6 trên EC2, uptime) được ghi là "Chưa thực hiện" hoặc "Chưa đo" ngay tại chương liên quan. Khi có số liệu thật, cập nhật chương 2, 6, 7, 9 rồi chạy lại `build.sh`.
 
 Quy tắc khi sửa nội dung:
-- Số liệu nào cũng phải có nguồn trong repo (Phụ lục A). Không dùng số liệu có nhãn `MÔ PHỎNG` trong `docs/business/04-beta-feedback.md` làm kết quả beta.
+- Số liệu nào cũng phải có nguồn trong repo (mỗi bảng ghi tài liệu nguồn trong chú thích). Không dùng số liệu có nhãn `MÔ PHỎNG` trong `docs/business/04-beta-feedback.md` làm kết quả beta.
 - Repo công khai: không đưa bước tái hiện hay payload khai thác của SEC-01 vào báo cáo.

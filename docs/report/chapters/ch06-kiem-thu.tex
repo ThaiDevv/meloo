@@ -103,7 +103,7 @@ Tài nguyên & Ghi đỉnh CPU, RAM & Đỉnh CPU 100\%; RAM ước tính 10.242
 \end{tabularx}
 \end{table}
 
-Kết luận thận trọng: NFR-02 và NFR-03 có bằng chứng đạt trong điều kiện local; NFR-01 còn rủi ro ở lần chạy ngay sau khởi động và ở từng endpoint refresh, tạo phòng. Máy local mạnh hơn nhiều so với EC2 \code{t3.micro} 1 GB RAM, nên kết quả local không chứng minh được NFR-01 đến NFR-03 trên hạ tầng triển khai. Phép đo trên EC2 vào giờ thấp điểm theo quy trình của QA-03 vẫn chưa được thực hiện: \pending{[CHỜ ĐIỀN SỐ LIỆU BETA/UAT THỰC TẾ]} (kết quả k6 trên EC2).
+Kết luận thận trọng: NFR-02 và NFR-03 có bằng chứng đạt trong điều kiện local; NFR-01 còn rủi ro ở lần chạy ngay sau khởi động và ở từng endpoint refresh, tạo phòng. Máy local mạnh hơn nhiều so với EC2 \code{t3.micro} 1 GB RAM, nên kết quả local không chứng minh được NFR-01 đến NFR-03 trên hạ tầng triển khai. Phép đo trên EC2 vào giờ thấp điểm theo quy trình của QA-03 chưa được thực hiện tại ngày nộp.
 
 \section{Đối chiếu yêu cầu phi chức năng}
 
@@ -128,11 +128,11 @@ NFR-06 & 4 trình duyệt, từ 360 px & Chỉ chạy Chromium; thiếu Edge, Fi
 NFR-07 & Không lộ đáp án & Không lộ qua REST, STOMP, log; SEC-01 BUG-B là kênh phụ dò đáp án qua chat & Chưa đạt đến khi vá BUG-B\\
 NFR-08 & Không race condition & Hàng đợi theo phòng, test tích hợp; SEC-01 BUG-A ảnh hưởng mốc thời gian nhận lệnh & Chưa đạt đến khi vá BUG-A\\
 NFR-09 & Domain $\ge$ 80\%, Modulith & 96,98\%; lớp thấp nhất 84,06\%; Modulith đạt & Đạt\\
-NFR-10 & $\le$ 30 s với người mới & Khoảng 3,5 s trong E2E tự động; chưa đo với người dùng beta & Chờ UAT\\
+NFR-10 & $\le$ 30 s với người mới & Khoảng 3,5 s trong E2E tự động; UAT chưa thực hiện & Chưa đủ bằng chứng\\
 NFR-11 & p95 $\le$ 3 s, 4G giả lập & Một mẫu 210 ms trên \code{e484b29}; chưa đủ mẫu tính p95 & Chưa đủ bằng chứng\\
 NFR-12 & LCP $\le$ 2,5 s & 0,46 s ở cấu hình chuẩn; 3,1 s khi giả lập 4G chậm & Một phần\\
 NFR-13 & Bàn phím, WCAG 2.1 AA & Kiểm bàn phím và ARIA trong luồng chơi đơn & Đạt cho luồng chơi đơn\\
-NFR-14 & $\ge$ 99\% trong beta & Chưa có số liệu UptimeRobot trong kho mã & \pending{[CHỜ ĐIỀN SỐ LIỆU BETA/UAT THỰC TẾ]}\\
+NFR-14 & $\ge$ 99\% trong beta & Chưa có số liệu UptimeRobot trong hồ sơ & Chưa đo\\
 NFR-15 & RTO $\le$ 1 h, RPO $\le$ 24 h & Có runbook và script; chưa có biên bản diễn tập & Chưa đủ bằng chứng\\
 \bottomrule
 \end{longtable}

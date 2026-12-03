@@ -5,8 +5,8 @@
 Tài liệu beta kín hiện có mở đầu bằng cảnh báo rằng toàn bộ người tham gia, câu trả lời, số liệu, nhật ký trận và lỗi trong tài liệu là \emph{kịch bản mô phỏng} được soạn để hoàn thiện biểu mẫu theo quyết định của Thái ngày 05/11/2026, ``không phải bằng chứng người dùng thật và không được dùng để kết luận KPI hay giả thuyết sản phẩm''. Tài liệu UAT có đủ mười kịch bản và biểu mẫu nhưng ghi rõ đợt UAT \emph{chờ thực hiện}. Vì vậy báo cáo tuân theo ba quy tắc:
 \begin{enumerate}
 \item Không trích bất kỳ con số nào từ phần có nhãn mô phỏng (ví dụ điểm trung bình F1, F2, F5 trong bảng mô phỏng) như kết quả beta.
-\item Mọi ô cần số liệu người dùng thật được để trống với nhãn \pending{[CHỜ ĐIỀN SỐ LIỆU BETA/UAT THỰC TẾ]} để Thái điền từ nguồn gốc (Google Form, dashboard admin, UptimeRobot) trước khi nộp.
-\item Mọi kết luận về giả thuyết H1 đến H4 và KPI được hoãn đến khi có số liệu thật; nếu số liệu bác bỏ giả thuyết thì báo cáo ghi đúng kết quả đó.
+\item Số liệu người dùng thật chỉ lấy từ dashboard quản trị trên môi trường production (đọc ngày 03/12/2026). Hạng mục nào chưa có dữ liệu thì ghi ``Chưa thực hiện'' hoặc ``Chưa đo'', không ước lượng.
+\item Kết luận về KPI và giả thuyết H1 đến H4 chỉ dựa trên số liệu thật; chỉ số không đạt được ghi đúng là không đạt.
 \end{enumerate}
 
 \section{Kết quả kỹ thuật đã kiểm chứng}
@@ -80,23 +80,23 @@ F5 & Ý định quay lại & Muốn chơi lại với nhóm bạn (thang 1--5).\
 \end{tabularx}
 \end{table}
 
-Tình trạng theo chính tài liệu BIZ-06: cả ba yêu cầu nghiệm thu về người chơi, biểu mẫu và ticket Bug đều ``Chưa đạt''; chỉ có cấu trúc báo cáo là ``Đạt''. Bảng~\ref{tab:beta-closed} để trống cho số liệu thật.
+Tình trạng theo chính tài liệu BIZ-06: cả ba yêu cầu nghiệm thu về người chơi, biểu mẫu và ticket Bug đều ``Chưa đạt''; chỉ có cấu trúc báo cáo là ``Đạt''. Tại ngày nộp, hồ sơ dự án chưa có biểu mẫu F1--F5 đã thu, ghi chú quan sát trận hay ticket Bug từ một buổi beta kín thật (Bảng~\ref{tab:beta-closed}).
 
 \begin{table}[htbp]
 \centering
-\caption{Kết quả beta kín (chờ số liệu thực tế)}\label{tab:beta-closed}
+\caption{Kết quả beta kín tại ngày nộp}\label{tab:beta-closed}
 \small
 \begin{tabularx}{\linewidth}{@{}L{6.2cm}Y@{}}
 \toprule
 \textbf{Chỉ số} & \textbf{Kết quả thực tế}\\
 \midrule
-Ngày chạy, commit triển khai & \pending{[CHỜ ĐIỀN SỐ LIỆU BETA/UAT THỰC TẾ]}\\
-Số người được mời / tham gia / chơi hết trận & \pending{[CHỜ ĐIỀN SỐ LIỆU BETA/UAT THỰC TẾ]}\\
-F1 vào phòng, trung bình (n) & \pending{[CHỜ ĐIỀN SỐ LIỆU BETA/UAT THỰC TẾ]}\\
-F2 ổn định, trung bình (n) & \pending{[CHỜ ĐIỀN SỐ LIỆU BETA/UAT THỰC TẾ]}\\
-F3 phân bố lựa chọn & \pending{[CHỜ ĐIỀN SỐ LIỆU BETA/UAT THỰC TẾ]}\\
-F5 ý định quay lại, trung bình (n) & \pending{[CHỜ ĐIỀN SỐ LIỆU BETA/UAT THỰC TẾ]}\\
-Lỗi đã tái hiện và mã ticket Bug & \pending{[CHỜ ĐIỀN SỐ LIỆU BETA/UAT THỰC TẾ]}\\
+Ngày chạy, commit triển khai & Chưa thực hiện, chưa có dữ liệu ghi nhận\\
+Số người được mời / tham gia / chơi hết trận & Chưa thực hiện, chưa có dữ liệu ghi nhận\\
+F1 vào phòng, trung bình (n) & Chưa thực hiện, chưa có dữ liệu ghi nhận\\
+F2 ổn định, trung bình (n) & Chưa thực hiện, chưa có dữ liệu ghi nhận\\
+F3 phân bố lựa chọn & Chưa thực hiện, chưa có dữ liệu ghi nhận\\
+F5 ý định quay lại, trung bình (n) & Chưa thực hiện, chưa có dữ liệu ghi nhận\\
+Lỗi đã tái hiện và mã ticket Bug & Chưa thực hiện, chưa có dữ liệu ghi nhận\\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -109,30 +109,32 @@ Beta công khai đo năm KPI đặt ra từ BIZ-02. Định nghĩa ``người ch
 
 \begin{table}[htbp]
 \centering
-\caption{KPI beta công khai (mục tiêu: BIZ-02 mục 7; kết quả chờ dashboard admin)}\label{tab:kpi}
+\caption{KPI sử dụng thật so với mục tiêu (mục tiêu: BIZ-02 mục 7; số liệu: dashboard quản trị production, đọc ngày 03/12/2026)}\label{tab:kpi}
 \small
-\begin{tabularx}{\linewidth}{@{}L{5.2cm}L{1.8cm}L{1.7cm}Y@{}}
+\begin{tabularx}{\linewidth}{@{}L{4.3cm}L{1.7cm}YL{2.3cm}@{}}
 \toprule
-\textbf{Chỉ số} & \textbf{Mục tiêu} & \textbf{Đo vào} & \textbf{Kết quả thực tế}\\
+\textbf{Chỉ số} & \textbf{Mục tiêu} & \textbf{Kết quả thực tế} & \textbf{Đánh giá}\\
 \midrule
-Phản hồi khảo sát nhu cầu & $\ge$ 50 & 08/11/2026 & \pending{[CHỜ ĐIỀN SỐ LIỆU BETA/UAT THỰC TẾ]}\\
-Tài khoản đăng ký & $\ge$ 30 & 29/11/2026 & \pending{[CHỜ ĐIỀN SỐ LIỆU BETA/UAT THỰC TẾ]}\\
-Trận đã chơi & $\ge$ 100 & 29/11/2026 & \pending{[CHỜ ĐIỀN SỐ LIỆU BETA/UAT THỰC TẾ]}\\
-Người chơi quay lại $\ge$ 2 ngày & $\ge$ 30\% & 29/11/2026 & \pending{[CHỜ ĐIỀN SỐ LIỆU BETA/UAT THỰC TẾ]}\\
-Điểm hài lòng CSAT (1--5) & $\ge$ 4,0 & 29/11/2026 & \pending{[CHỜ ĐIỀN SỐ LIỆU BETA/UAT THỰC TẾ]}\\
-Độ sẵn sàng (NFR-14) & $\ge$ 99\% & 16/11--29/11 & \pending{[CHỜ ĐIỀN SỐ LIỆU BETA/UAT THỰC TẾ]}\\
-Tỷ lệ trận chọn bộ đề nhạc Việt (H2) & Không đặt ngưỡng & Beta & \pending{[CHỜ ĐIỀN SỐ LIỆU BETA/UAT THỰC TẾ]}\\
-Số lượt bấm ``Chia sẻ'' thử thách ngày (H3) & Không đặt ngưỡng & Beta & \pending{[CHỜ ĐIỀN SỐ LIỆU BETA/UAT THỰC TẾ]}\\
+Phản hồi khảo sát nhu cầu & $\ge$ 50 & Chưa có bản xuất kết quả khảo sát trong hồ sơ dự án & Chưa đo\\
+Tài khoản đăng ký & $\ge$ 30 & 9 tài khoản (có thể gồm tài khoản quản trị và tài khoản thử nghiệm) & Không đạt\\
+Trận đã chơi & $\ge$ 100 & Khoảng 7 trận trong 30 ngày gần nhất (cộng từ biểu đồ ``Matches per day'') & Không đạt\\
+Người chơi quay lại $\ge$ 2 ngày & $\ge$ 30\% & Dashboard hiển thị N/A vì chưa cấu hình ngày bắt đầu beta & Chưa đo\\
+Điểm hài lòng CSAT (1--5) & $\ge$ 4,0 & Chưa thu biểu mẫu & Chưa đo\\
+Độ sẵn sàng (NFR-14) & $\ge$ 99\% & Chưa có số liệu UptimeRobot trong hồ sơ & Chưa đo\\
+Tỷ lệ trận chọn bộ đề nhạc Việt (H2) & Không đặt ngưỡng & Dashboard chưa có chỉ số này & Chưa đo\\
+Lượt bấm ``Chia sẻ'' thử thách ngày (H3) & Không đặt ngưỡng & Dashboard chưa có chỉ số này & Chưa đo\\
 \bottomrule
 \end{tabularx}
 \end{table}
+
+Một số chỉ số khác trên dashboard cùng ngày: 1 người chơi trong 7 ngày gần nhất; 1 người chơi thử thách ngày hôm đó; tỷ lệ khách chuyển thành tài khoản 33,3\% (1/3 người chơi); kho nhạc đang bật 2.022 bài, 0 bài bị vô hiệu hóa; 0 báo cáo chat đang mở. Biểu đồ người chơi theo ngày có giá trị lớn nhất là 2 người/ngày. Như vậy, quy mô sử dụng thật rất nhỏ so với mục tiêu: các KPI đo được đều không đạt, và chưa đủ dữ liệu để kết luận về tỷ lệ quay lại hay mức hài lòng.
 
 \section{Kiểm thử chấp nhận người dùng (UAT)}
 
 QA-04 xây dựng mười kịch bản chấp nhận UAT-01 đến UAT-10, truy vết đến use case, FR, NFR và BR (Bảng~\ref{tab:uat}). Đợt UAT được đánh giá đạt khi có ít nhất 10 người dùng beta hoàn tất (mỗi kịch bản UAT-01 đến UAT-09 có ít nhất 5 lượt; UAT-10 do quản trị viên thực hiện), không còn lỗi Critical hay High chưa có hướng xử lý, ít nhất 5 người mới đạt NFR-10 và CSAT từ 4,0 trở lên.
 
 \begin{longtable}{@{}L{1.6cm}L{8.2cm}L{5.1cm}@{}}
-\caption{Mười kịch bản UAT và kết quả (nguồn: QA-04 mục 2.1; kết quả chờ đợt chạy thật)}\label{tab:uat}\\
+\caption{Mười kịch bản UAT và kết quả tại ngày nộp (nguồn: QA-04 mục 2.1)}\label{tab:uat}\\
 \toprule
 \textbf{Mã} & \textbf{Kịch bản} & \textbf{Kết quả thực tế}\\
 \midrule
@@ -141,18 +143,18 @@ QA-04 xây dựng mười kịch bản chấp nhận UAT-01 đến UAT-10, truy 
 \textbf{Mã} & \textbf{Kịch bản} & \textbf{Kết quả thực tế}\\
 \midrule
 \endhead
-UAT-01 & Vào chơi tức thì với tư cách khách, đo NFR-10 & \pending{[CHỜ ĐIỀN SỐ LIỆU BETA/UAT THỰC TẾ]}\\
-UAT-02 & Chơi đơn luyện tập: 5 mức nghe, tìm không dấu, combo, khôi phục trận & \pending{[CHỜ ĐIỀN SỐ LIỆU BETA/UAT THỰC TẾ]}\\
-UAT-03 & Thử thách ngày và chia sẻ kết quả không lộ đáp án & \pending{[CHỜ ĐIỀN SỐ LIỆU BETA/UAT THỰC TẾ]}\\
-UAT-04 & Đăng nhập Google/Facebook, thiết lập hồ sơ, gộp dữ liệu khách, xóa tài khoản & \pending{[CHỜ ĐIỀN SỐ LIỆU BETA/UAT THỰC TẾ]}\\
-UAT-05 & Phòng riêng: tạo phòng, link mời, sảnh, thi đấu, chơi lại & \pending{[CHỜ ĐIỀN SỐ LIỆU BETA/UAT THỰC TẾ]}\\
-UAT-06 & Chat: chặn lộ đáp án, lọc từ cấm, giới hạn tốc độ & \pending{[CHỜ ĐIỀN SỐ LIỆU BETA/UAT THỰC TẾ]}\\
-UAT-07 & Phòng công khai và ghép trận nhanh tính điểm rank & \pending{[CHỜ ĐIỀN SỐ LIỆU BETA/UAT THỰC TẾ]}\\
-UAT-08 & Hồ sơ, lịch sử trận, huy hiệu, bảng xếp hạng & \pending{[CHỜ ĐIỀN SỐ LIỆU BETA/UAT THỰC TẾ]}\\
-UAT-09 & Song ngữ, sáng/tối, di động từ 360 px, bàn phím, PWA & \pending{[CHỜ ĐIỀN SỐ LIỆU BETA/UAT THỰC TẾ]}\\
-UAT-10 & Quản trị: dashboard, kho nhạc, bộ đề, người dùng, kiểm duyệt, nhật ký & \pending{[CHỜ ĐIỀN SỐ LIỆU BETA/UAT THỰC TẾ]}\\
+UAT-01 & Vào chơi tức thì với tư cách khách, đo NFR-10 & Chưa thực hiện\\
+UAT-02 & Chơi đơn luyện tập: 5 mức nghe, tìm không dấu, combo, khôi phục trận & Chưa thực hiện\\
+UAT-03 & Thử thách ngày và chia sẻ kết quả không lộ đáp án & Chưa thực hiện\\
+UAT-04 & Đăng nhập Google/Facebook, thiết lập hồ sơ, gộp dữ liệu khách, xóa tài khoản & Chưa thực hiện\\
+UAT-05 & Phòng riêng: tạo phòng, link mời, sảnh, thi đấu, chơi lại & Chưa thực hiện\\
+UAT-06 & Chat: chặn lộ đáp án, lọc từ cấm, giới hạn tốc độ & Chưa thực hiện\\
+UAT-07 & Phòng công khai và ghép trận nhanh tính điểm rank & Chưa thực hiện\\
+UAT-08 & Hồ sơ, lịch sử trận, huy hiệu, bảng xếp hạng & Chưa thực hiện\\
+UAT-09 & Song ngữ, sáng/tối, di động từ 360 px, bàn phím, PWA & Chưa thực hiện\\
+UAT-10 & Quản trị: dashboard, kho nhạc, bộ đề, người dùng, kiểm duyệt, nhật ký & Chưa thực hiện\\
 \midrule
-Tổng hợp & Số người tham gia; NFR-10 (trung vị, số người đạt); CSAT; NPS; số lỗi theo mức & \pending{[CHỜ ĐIỀN SỐ LIỆU BETA/UAT THỰC TẾ]}\\
+Tổng hợp & Số người tham gia; NFR-10 (trung vị, số người đạt); CSAT; NPS; số lỗi theo mức & Chưa có dữ liệu\\
 \bottomrule
 \end{longtable}
 
@@ -162,7 +164,7 @@ Từ bằng chứng hiện có, có thể đánh giá sản phẩm ở mức k�
 \begin{itemize}
 \item \textbf{Điểm mạnh đã kiểm chứng:} đủ tính năng cho mọi FR còn hiệu lực; luật chơi được kiểm thử kỹ ở tầng domain; nguyên tắc server là trọng tài được thiết kế xuyên suốt và được rà soát độc lập; kiến trúc module rõ ràng, tự kiểm tra trong CI; khả năng chịu tải mục tiêu có bằng chứng ở môi trường local.
 \item \textbf{Điểm yếu đã biết:} hai lỗi bảo mật High ảnh hưởng trực tiếp tính công bằng (BUG-A, BUG-B) chưa vá; ca E2E phòng nhiều người chưa ổn định ở mốc mới nhất; chưa kiểm trên Edge, Firefox, Safari thực tế; chưa đo tải trên EC2; chưa diễn tập khôi phục.
-\item \textbf{Chưa đánh giá được:} sức hút với người dùng thật, mức hài lòng, tỷ lệ quay lại và các giả thuyết H1 đến H4. Đây là phần quan trọng nhất của bài toán khởi nghiệp và cần được Thái điền từ dữ liệu thật trước khi nộp.
+\item \textbf{Về người dùng thật:} quy mô sử dụng rất nhỏ (9 tài khoản, khoảng 7 trận trong 30 ngày) và các KPI đo được đều không đạt mục tiêu. Khảo sát, beta kín và UAT chưa được thực hiện có ghi nhận, nên mức hài lòng, tỷ lệ quay lại và các giả thuyết H1 đến H4 chưa được kiểm chứng. Đây là khoảng trống lớn nhất của đồ án ở góc độ khởi nghiệp.
 \end{itemize}
 
-\noindent\pending{[CHỜ ĐIỀN SỐ LIỆU BETA/UAT THỰC TẾ]}: sau khi có số liệu, bổ sung một đoạn nhận xét về kết quả beta và UAT, nêu rõ giả thuyết nào được xác nhận, giả thuyết nào bị bác bỏ và điều chỉnh sản phẩm tương ứng.
+Nguyên nhân chính là thời gian dành cho phát triển và kiểm thử kỹ thuật chiếm gần hết bảy sprint, trong khi việc tuyển người dùng beta và tổ chức UAT không được lên lịch đủ sớm. Hướng khắc phục được đưa vào giai đoạn đầu sau phát hành (Chương~\ref{chap:business}, mục lộ trình): cấu hình ngày bắt đầu beta trên dashboard, phát lại khảo sát, tổ chức UAT với tối thiểu 10 người theo bộ kịch bản đã soạn, rồi mới đánh giá lại giả thuyết và mức giá.

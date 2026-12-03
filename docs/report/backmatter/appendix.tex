@@ -43,29 +43,29 @@ Mô hình kinh doanh, giá, chi phí, hòa vốn & \code{docs/business/06-busine
 \bottomrule
 \end{longtable}
 
-\chapter{Danh sách nội dung chờ Thái hoàn thiện}\label{app:pending}
+\chapter{Hạng mục chưa thực hiện tại ngày nộp}\label{app:pending}
 
-Các nội dung dưới đây được đánh dấu bằng chữ đỏ trong báo cáo. Đây là thông tin không có trong kho mã nguồn hoặc là số liệu người dùng thật chưa thu thập; báo cáo không tự điền để tránh sai lệch.
+Bảng~\ref{tab:pending} tổng hợp các hạng mục đã được lên kế hoạch nhưng chưa hoàn tất tại ngày 03/12/2026. Báo cáo không thay các hạng mục này bằng số liệu giả định hay mô phỏng.
 
-\begin{longtable}{@{}L{4.2cm}L{6.4cm}L{4.3cm}@{}}
-\caption{Danh sách nội dung chờ điền trước khi nộp}\label{tab:pending}\\
+\begin{longtable}{@{}L{4.4cm}L{6.2cm}L{4.3cm}@{}}
+\caption{Hạng mục chưa thực hiện và nơi được nhắc trong báo cáo}\label{tab:pending}\\
 \toprule
-\textbf{Vị trí} & \textbf{Nội dung cần điền} & \textbf{Nguồn}\\
+\textbf{Hạng mục} & \textbf{Tình trạng} & \textbf{Vị trí trong báo cáo}\\
 \midrule
 \endfirsthead
 \toprule
-\textbf{Vị trí} & \textbf{Nội dung cần điền} & \textbf{Nguồn}\\
+\textbf{Hạng mục} & \textbf{Tình trạng} & \textbf{Vị trí trong báo cáo}\\
 \midrule
 \endhead
-Chương~\ref{chap:survey}, Bảng~\ref{tab:survey-results} & Số phản hồi hợp lệ và tỷ lệ K1--K12 cho H1--H4 & Bản xuất Google Form\\
-Chương~\ref{chap:process} & Trạng thái cuối của 136 ticket; ảnh board hoặc burndown (tùy chọn) & Jira\\
-Chương~\ref{chap:testing}, Bảng~\ref{tab:load}, \ref{tab:nfr-status} & Kết quả k6 trên EC2; độ sẵn sàng NFR-14 & k6, UptimeRobot\\
-Chương~\ref{chap:beta}, Bảng~\ref{tab:beta-closed} & Kết quả beta kín thật (F1--F5, quan sát, lỗi) & Google Form, ghi chú quan sát\\
-Chương~\ref{chap:beta}, Bảng~\ref{tab:kpi} & KPI beta công khai & Dashboard admin\\
-Chương~\ref{chap:beta}, Bảng~\ref{tab:uat} & Kết quả UAT-01..UAT-10, NFR-10, CSAT, NPS, lỗi & Biểu mẫu QA-04\\
-Chương~\ref{chap:beta}, cuối chương & Nhận xét kết quả beta, giả thuyết xác nhận hoặc bác bỏ & Sau khi có số liệu\\
-Chương~\ref{chap:business} & Phân bố K11 để áp quy tắc giá & Bản xuất Google Form\\
-Chương~\ref{chap:conclusion}, Bảng~\ref{tab:objectives} và mục~\ref{sec:open-issues} & Kết luận H1--H4, KPI; trạng thái vá lỗi tại ngày nộp & Tổng hợp từ các mục trên, PR vá lỗi\\
+Khảo sát nhu cầu K1--K12 & Chưa có bản xuất kết quả; H1--H4 chưa kiểm chứng & Chương~\ref{chap:survey}, \ref{chap:business}\\
+Beta kín (F1--F5, quan sát trận) & Chưa thực hiện có ghi nhận & Chương~\ref{chap:beta}\\
+UAT-01 đến UAT-10 & Chưa thực hiện; NFR-10 chưa đo với người dùng mới & Chương~\ref{chap:beta}, \ref{chap:testing}\\
+Tỷ lệ quay lại, CSAT & Chưa đo; dashboard chưa cấu hình ngày bắt đầu beta & Chương~\ref{chap:beta}\\
+Kiểm thử tải trên EC2 & Chưa đo, chỉ có kết quả local & Chương~\ref{chap:testing}\\
+Độ sẵn sàng NFR-14 & Chưa có số liệu UptimeRobot & Chương~\ref{chap:testing}\\
+Diễn tập khôi phục NFR-15 & Có runbook, chưa có biên bản diễn tập & Chương~\ref{chap:testing}\\
+Vá chín lỗi SEC-01 & Chưa có PR vá được hợp nhất; theo dõi ở MEL-97 & Chương~\ref{chap:testing}, \ref{chap:conclusion}\\
+Tag phát hành \code{v1.0.0} & Thuộc REL-01 (MEL-103), chưa thực hiện & Chương~\ref{chap:process}\\
 \bottomrule
 \end{longtable}
 

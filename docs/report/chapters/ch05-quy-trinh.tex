@@ -29,7 +29,7 @@ S6 & 30/11--02/12/2026 & 8 & Không thêm tính năng; sửa lỗi tồn đọng
 
 Backlog trên Jira gồm 150 issue: 14 epic (E01 đến E14) và 136 ticket công việc. Theo ảnh chụp JQL ngày 02/11/2026, 136 ticket được phân loại 99 Must (72,8\%), 24 Should (17,6\%), 8 Could (5,9\%), 4 Won't (2,9\%) và 1 ticket chưa gán nhãn. Tỷ lệ Must cao hơn khuyến nghị thông thường (không quá 60\%) vì học phần yêu cầu một khối lượng lớn tài liệu bắt buộc (SRS, use case, UML, kiến trúc, ERD, kế hoạch kiểm thử, báo cáo, slide), tất cả phải xếp vào Must để đủ điều kiện nghiệm thu. Bốn ticket Won't là bốn ticket voice chat của epic E08 bị hủy ngày 14/11/2026.
 
-Các số liệu trên là ảnh chụp tại ngày 02/11/2026 trong PM-09; tài liệu chưa có ảnh chụp tương ứng tại thời điểm kết thúc S6. Trạng thái cuối cùng của backlog cần lấy từ Jira: \pending{[CHỜ THÁI ĐIỀN: số ticket Done / chưa Done của 136 ticket tại ngày nộp, theo JQL \texttt{project = MEL}]}.
+Các số liệu trên là ảnh chụp tại ngày 02/11/2026 trong PM-09. Tại ngày 03/12/2026, Jira có 142 ticket công việc (không tính epic), trong đó 122 ticket ở trạng thái Done. Hai mươi ticket chưa Done gồm: 4 ticket voice chat đã hủy (MEL-80 đến MEL-83), 7 ticket Phase 2 (MEL-105 đến MEL-111), 1 ticket dọn tài liệu hợp đồng (MEL-126) và 8 ticket của giai đoạn phát hành S6 (MEL-97 đến MEL-104), trong đó MEL-99 đã được hợp nhất vào \code{main} nhưng chưa chuyển trạng thái.
 
 \section{Tổ chức công việc}
 
@@ -125,4 +125,4 @@ Tại commit \code{1081c2e}, nhánh \code{main} có 135 commit, bắt đầu t�
 
 Quy trình cũng tự cải tiến: các vướng mắc được tổng hợp ở sprint review (ví dụ \code{docs/process/sprint-reviews/S3.md}) và đưa vào quy ước. Một số thay đổi tiêu biểu: chỉ bác bỏ nhận xét review khi có dòng code chặn lỗi; script kiểm tra phụ thuộc tra thêm PR đã hợp nhất khi commit squash mất tiền tố \code{MEL}; quy ước giữ tiền tố mã ticket ở tiêu đề commit sau squash merge.
 
-Hạn chế cần ghi nhận: tài liệu sprint review hiện chỉ có S3; các ảnh chụp tiến độ trong PM-09 dừng ở ngày 02/11/2026; số liệu vận tốc sprint và biểu đồ burndown chưa được trích xuất từ Jira vào kho mã: \pending{[CHỜ THÁI ĐIỀN: ảnh chụp board Jira hoặc burndown cuối S6, nếu muốn đưa vào phụ lục]}.
+Hạn chế cần ghi nhận: tài liệu sprint review hiện chỉ có S3, và số liệu vận tốc sprint, biểu đồ burndown chưa được trích xuất từ Jira vào hồ sơ dự án.

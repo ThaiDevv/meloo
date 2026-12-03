@@ -27,15 +27,9 @@ docs/report/build.sh /tmp/thu.pdf    # ghi ra đường dẫn khác
 
 Script dừng với mã lỗi khác 0 nếu XeLaTeX lỗi hoặc còn tham chiếu chưa phân giải, và in số cảnh báo tràn lề. Không có file phụ (`.aux`, `.log`, `.toc`…) nào được tạo trong repo.
 
-## Trước khi nộp
+## Khi có số liệu mới
 
-Mọi chỗ in chữ đỏ là thông tin không có trong repo hoặc số liệu người dùng thật chưa thu thập. Tìm nhanh:
-
-```bash
-grep -rn 'CHỜ THÁI ĐIỀN\|CHỜ ĐIỀN SỐ LIỆU' docs/report
-```
-
-Danh sách đầy đủ ở Phụ lục B của báo cáo. Sau khi điền, chạy lại `build.sh`.
+Số liệu người dùng thật lấy từ dashboard quản trị production (đọc ngày 03/12/2026). Các hạng mục chưa thực hiện (khảo sát, beta kín, UAT, k6 trên EC2, uptime) được ghi là "Chưa thực hiện" hoặc "Chưa đo" và liệt kê ở Phụ lục B. Khi có số liệu thật, cập nhật chương 2, 6, 7, 9 và Phụ lục B rồi chạy lại `build.sh`.
 
 Quy tắc khi sửa nội dung:
 - Số liệu nào cũng phải có nguồn trong repo (Phụ lục A). Không dùng số liệu có nhãn `MÔ PHỎNG` trong `docs/business/04-beta-feedback.md` làm kết quả beta.
